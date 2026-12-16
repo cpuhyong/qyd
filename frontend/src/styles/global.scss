@@ -29,24 +29,6 @@ button::after {
   padding: 12px 16px calc(92px + env(safe-area-inset-bottom));
 }
 
-.qyd-page--large {
-  font-size: 17px;
-
-  .qyd-title {
-    font-size: 21px;
-  }
-
-  .qyd-muted,
-  .qyd-subtitle {
-    font-size: 15px;
-  }
-
-  .qyd-btn {
-    font-size: 17px;
-    padding: 13px 18px;
-  }
-}
-
 .qyd-card {
   background: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.92);

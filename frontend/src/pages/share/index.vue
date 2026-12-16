@@ -109,6 +109,13 @@
             <view class="preview-body qyd-prewrap" :style="{ color: preview.theme.text }">
               {{ preview.lines.join('\n') }}
             </view>
+            <view class="preview-artwork-wrap">
+              <image
+                :src="preview.theme.imagePath"
+                mode="aspectFill"
+                class="preview-artwork"
+              />
+            </view>
             <view
               v-if="preview.optionalMetricLine"
               class="preview-metric"
@@ -297,7 +304,21 @@ function pickJournalSnippet(j: JournalSnippet) {
   posterOptions.date = j.entry_date
 }
 
-function generatePosterImage() {
+function loadBrowserImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    if (typeof Image === 'undefined') {
+      resolve(null)
+      return
+    }
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => resolve(null)
+    img.src = src
+  })
+}
+
+async function generatePosterImage() {
   posterNotice.value = ''
   const platform = getRuntimePlatform()
   const finalOptions = {
@@ -307,52 +328,56 @@ function generatePosterImage() {
     weightKg: latestWeightKg.value,
     goalKg: adultGoalKg.value,
   }
+  const p = buildPosterPreview(finalOptions)
 
   if (platform === 'h5' && typeof document !== 'undefined') {
     const canvas = document.createElement('canvas')
     canvas.width = 750
-    canvas.height = 1000
+    canvas.height = 1080
     const ctx = canvas.getContext('2d')
     if (!ctx) {
       posterNotice.value = '当前浏览器不支持 Canvas 绘图'
       return
     }
-    renderSharePosterToCanvas(ctx, finalOptions, 750, 1000)
+    const themeImage = await loadBrowserImage(p.theme.imagePath)
+    renderSharePosterToCanvas(ctx, finalOptions, 750, 1080, themeImage)
     generatedImageUrl.value = canvas.toDataURL('image/png')
     return
   }
 
-  // Mini Program canvas rendering
-  const p = buildPosterPreview(finalOptions)
+  // Mini Program canvas rendering (matches preview layout including themed middle artwork)
   const ctx = uni.createCanvasContext('qydSharePosterCanvas', instance?.proxy)
   ctx.setFillStyle(p.theme.bg)
-  ctx.fillRect(0, 0, 375, 500)
+  ctx.fillRect(0, 0, 375, 540)
   ctx.setFillStyle(p.theme.cardBg)
-  ctx.fillRect(24, 24, 327, 452)
+  ctx.fillRect(22, 22, 331, 496)
   ctx.setFillStyle(p.theme.accent)
-  ctx.fillRect(42, 46, 36, 4)
+  ctx.fillRect(42, 44, 34, 4)
   ctx.setFontSize(16)
-  ctx.fillText('轻一点', 42, 78)
+  ctx.fillText('轻一点', 42, 74)
   ctx.setFillStyle(p.theme.text)
-  ctx.setFontSize(17)
-  let y = 118
+  ctx.setFontSize(16)
+  let y = 112
   for (const line of p.lines) {
     ctx.fillText(line, 42, y)
-    y += 28
+    y += 26
   }
+  const imgTop = Math.max(y + 8, 200)
+  const imgH = Math.max(115, Math.min(155, 420 - imgTop))
+  ctx.drawImage(p.theme.imagePath, 42, imgTop, 291, imgH)
   if (p.optionalMetricLine) {
     ctx.setFillStyle(p.theme.accent)
     ctx.setFontSize(13)
-    ctx.fillText(p.optionalMetricLine, 42, 405)
+    ctx.fillText(p.optionalMetricLine, 42, 448)
   }
   if (p.metaLine) {
     ctx.setFillStyle(p.theme.muted)
     ctx.setFontSize(12)
-    ctx.fillText(p.metaLine, 42, 430)
+    ctx.fillText(p.metaLine, 42, 472)
   }
   ctx.setFillStyle(p.theme.muted)
   ctx.setFontSize(11)
-  ctx.fillText(p.footerNotice, 42, 456)
+  ctx.fillText(p.footerNotice, 42, 496)
   ctx.draw(false, () => {
     uni.canvasToTempFilePath(
       {
@@ -436,8 +461,20 @@ function openInvitePreview() {
 .preview-body {
   font-size: 16px;
   line-height: 1.7;
-  flex: 1;
+  margin-bottom: 14px;
+}
+
+.preview-artwork-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
   margin-bottom: 16px;
+}
+
+.preview-artwork {
+  display: block;
+  width: 100%;
+  height: 156px;
 }
 
 .preview-metric {
@@ -479,6 +516,6 @@ function openInvitePreview() {
   left: -9999px;
   top: -9999px;
   width: 375px;
-  height: 500px;
+  height: 540px;
 }
 </style>

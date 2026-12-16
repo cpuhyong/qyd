@@ -1,44 +1,110 @@
 <template>
-  <view class="qyd-page" :class="{ 'qyd-page--large': largeFontMode }">
+  <view class="qyd-page">
     <AuthGateCard v-if="!sessionState.user" @authenticated="loadDayAndHabits" />
 
     <view v-else>
-      <!-- Top Date Bar + Large Font Toggle + Calendar Pill -->
+      <!-- Top Date Bar + Large Font / Back to Today / Calendar Toggle -->
       <view class="top-header">
         <view class="date-heading-group">
           <text class="date-heading">{{ selectedDateHeading }}</text>
           <text class="weekday-tag">周{{ selectedWeekday }}</text>
         </view>
         <view class="top-actions">
-          <view
-            class="qyd-pill-white"
-            :class="{ 'qyd-pill-white--active': largeFontMode }"
-            @click="largeFontMode = !largeFontMode"
+          <text
+            v-if="showCalendar || selectedDate !== todayHk"
+            class="back-today-link"
+            @click="backToToday"
           >
-            简洁大字
+            回今天
+          </text>
+          <view class="qyd-pill-white" @click="toggleCalendar">
+            <image src="/static/icons/calendar.png" class="qyd-icon-sm" />
+            <text>{{ showCalendar ? '收起' : '日历' }}</text>
           </view>
-          <picker mode="date" :value="selectedDate" :end="todayHk" @change="onDatePick">
-            <view class="qyd-pill-white">
-              <image src="/static/icons/calendar.png" class="qyd-icon-sm" />
-              <text>日历</text>
-            </view>
-          </picker>
         </view>
       </view>
 
-      <!-- 7-Day Horizontal Calendar Strip (Zero-pressure: unlogged days simply show '—') -->
-      <view class="week-strip">
+      <!-- Expandable Monthly Calendar Card (matches reference screenshot) -->
+      <view v-if="showCalendar" class="qyd-card calendar-card">
+        <view class="cal-header">
+          <view class="cal-nav-group">
+            <view class="cal-arrow-btn" @click="shiftCalendarMonth(-1)">‹</view>
+            <picker
+              mode="date"
+              fields="month"
+              :value="calendarMonthValue"
+              :end="todayMonthValue"
+              @change="onCalendarMonthPick"
+            >
+              <view class="cal-month-title">
+                <text>{{ calendarYear }} 年 {{ calendarMonth }} 月</text>
+                <text class="cal-month-caret">▾</text>
+              </view>
+            </picker>
+            <view
+              class="cal-arrow-btn"
+              :class="{ 'cal-arrow-btn--disabled': isAtCurrentMonth }"
+              @click="shiftCalendarMonth(1)"
+            >
+              ›
+            </view>
+          </view>
+          <text class="cal-all-link" @click="openAllRecords">全部记录 ›</text>
+        </view>
+
+        <view class="cal-divider" />
+
+        <view class="cal-weekdays">
+          <text v-for="w in CALENDAR_WEEKDAYS" :key="w" class="cal-weekday">{{ w }}</text>
+        </view>
+
+        <view class="cal-grid">
+          <view
+            v-for="cell in calendarCells"
+            :key="cell.iso"
+            class="cal-cell"
+            :class="{
+              'cal-cell--selected': cell.iso === selectedDate,
+              'cal-cell--today': cell.iso === todayHk && cell.iso !== selectedDate,
+              'cal-cell--outside': !cell.inCurrentMonth,
+              'cal-cell--future': cell.iso > todayHk,
+            }"
+            @click="pickDateFromCalendar(cell.iso)"
+          >
+            <text class="cal-cell-num">{{ cell.day }}</text>
+            <view
+              v-if="loggedDateSet.has(cell.iso)"
+              class="cal-cell-dot"
+              :class="{ 'cal-cell-dot--selected': cell.iso === selectedDate }"
+            />
+          </view>
+        </view>
+      </view>
+
+      <!-- 7-Day Horizontal Calendar Strip -->
+      <view v-else class="week-strip">
         <view
           v-for="d in weekDates"
           :key="d"
           class="week-day"
-          :class="{ 'week-day--active': selectedDate === d }"
-          @click="selectDate(d)"
+          :class="{
+            'week-day--active': selectedDate === d,
+            'week-day--disabled': d > todayHk,
+          }"
+          @click="selectDateFromStrip(d)"
         >
           <text class="week-day-top">{{ d === todayHk ? '今天' : getWeekdayShort(d) }}</text>
           <text class="week-day-num">{{ Number(d.slice(8, 10)) }}</text>
           <text class="week-day-status">
-            {{ entryDateSet.has(d) ? '已记' : selectedDate === d ? '待记' : '—' }}
+            {{
+              d > todayHk
+                ? '—'
+                : loggedDateSet.has(d)
+                  ? '已记'
+                  : selectedDate === d
+                    ? '待记'
+                    : '—'
+            }}
           </text>
         </view>
       </view>
@@ -141,49 +207,6 @@
         </view>
       </view>
 
-      <!-- Gentle Guidance Card ("从今天这一笔开始") -->
-      <view class="qyd-card guidance-card">
-        <view class="qyd-title" style="margin-bottom: 6px">从今天这一笔开始</view>
-        <view class="qyd-subtitle" style="margin-bottom: 14px">
-          不用先定目标，也没有断签惩罚。按自己的节奏记录，两天以上即可看到温和趋势变化。
-        </view>
-        <view class="qyd-row">
-          <text class="qyd-link" @click="switchToTab('/pages/trend/index')">查看趋势统计 ›</text>
-          <text
-            v-if="sessionState.user.goals_enabled"
-            class="qyd-link"
-            @click="switchToTab('/pages/trend/index')"
-          >
-            管理体重目标 ›
-          </text>
-          <text v-else class="qyd-link" @click="switchToTab('/pages/me/index')">
-            生活习惯模式 ›
-          </text>
-        </view>
-      </view>
-
-      <!-- 4-Column Colorful Quick Action Icons Card -->
-      <view class="qyd-card action-grid-card">
-        <view class="action-grid">
-          <view class="action-tile" @click="switchToTab('/pages/me/index')">
-            <image src="/static/icons/action-export.png" class="action-icon" />
-            <text class="action-label">记录导出</text>
-          </view>
-          <view class="action-tile" @click="switchToTab('/pages/trend/index')">
-            <image src="/static/icons/action-trend.png" class="action-icon" />
-            <text class="action-label">趋势分析</text>
-          </view>
-          <view class="action-tile" @click="switchToTab('/pages/journal/index')">
-            <image src="/static/icons/action-journal.png" class="action-icon" />
-            <text class="action-label">私人历程</text>
-          </view>
-          <view class="action-tile" @click="switchToTab('/pages/share/index')">
-            <image src="/static/icons/action-share.png" class="action-icon" />
-            <text class="action-label">分享海报</text>
-          </view>
-        </view>
-      </view>
-
       <!-- Detailed Habits, Mood & Note Card -->
       <view v-if="showDetailsPanel" class="qyd-card">
         <view class="qyd-row" style="margin-bottom: 6px">
@@ -254,7 +277,7 @@
           v-for="item in recentEntries"
           :key="item.id"
           class="history-row"
-          @click="selectDate(item.entry_date)"
+          @click="pickDateFromCalendar(item.entry_date)"
         >
           <view>
             <text style="font-weight: 600; color: #1E293B">{{ item.entry_date }}</text>
@@ -285,10 +308,13 @@ import ConflictBanner from '../../components/ConflictBanner.vue'
 import { refreshCurrentUser, sessionState } from '../../stores/session'
 import { ApiError, apiRequest } from '../../utils/api'
 import {
+  buildMonthCalendarGrid,
   formatMonthDayHeading,
   getHkToday,
+  getMonthDateRange,
   getWeekdayShort,
   isFutureHkDate,
+  listCenteredWeekStripDates,
   listWeekStripDates,
   shiftIsoDate,
 } from '../../utils/date'
@@ -320,22 +346,48 @@ const MOOD_OPTIONS = [
   { value: 'stressed', label: '有压力', emoji: '🍃' },
 ]
 
+const CALENDAR_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
 const RULER_TICKS = Array.from({ length: 21 }, (_, idx) => idx)
 
 const todayHk = ref(getHkToday())
 const selectedDate = ref(todayHk.value)
-const largeFontMode = ref(false)
+const weekCenterDate = ref<string | null>(null)
 const showDirectInput = ref(false)
 const showDetailsPanel = ref(true)
+const showCalendar = ref(false)
 
-const weekDates = computed(() => listWeekStripDates(todayHk.value))
+const [initY, initM] = todayHk.value.split('-').map(Number)
+const calendarYear = ref(initY)
+const calendarMonth = ref(initM)
+
+const weekDates = computed(() =>
+  weekCenterDate.value
+    ? listCenteredWeekStripDates(weekCenterDate.value)
+    : listWeekStripDates(todayHk.value),
+)
 const selectedDateHeading = computed(() => formatMonthDayHeading(selectedDate.value))
 const selectedWeekday = computed(() => getWeekdayShort(selectedDate.value))
 
+const calendarCells = computed(() =>
+  buildMonthCalendarGrid(calendarYear.value, calendarMonth.value),
+)
+const calendarMonthValue = computed(
+  () => `${calendarYear.value}-${String(calendarMonth.value).padStart(2, '0')}`,
+)
+const todayMonthValue = computed(() => todayHk.value.slice(0, 7))
+const isAtCurrentMonth = computed(() => calendarMonthValue.value >= todayMonthValue.value)
+
 const habits = ref<HabitDef[]>([])
 const recentEntries = ref<DailyEntry[]>([])
+const monthEntryDates = ref<string[]>([])
 const existingEntry = ref<DailyEntry | null>(null)
-const entryDateSet = computed(() => new Set(recentEntries.value.map((e) => e.entry_date)))
+
+const loggedDateSet = computed(() => {
+  const set = new Set<string>()
+  for (const e of recentEntries.value) set.add(e.entry_date)
+  for (const d of monthEntryDates.value) set.add(d)
+  return set
+})
 
 const weightInput = ref('')
 const selectedHabitIds = ref<string[]>([])
@@ -368,7 +420,7 @@ async function initPage() {
 }
 
 async function loadDayAndHabits() {
-  await Promise.all([loadHabits(), loadSelectedEntry(), loadRecentEntries()])
+  await Promise.all([loadHabits(), loadSelectedEntry(), loadRecentEntries(), loadWeekStripEntries()])
 }
 
 async function loadHabits() {
@@ -385,6 +437,35 @@ async function loadRecentEntries() {
     recentEntries.value = await apiRequest<DailyEntry[]>(
       `/entries?from=${from}&to=${todayHk.value}`,
     )
+  } catch {
+    // Ignore transient failure
+  }
+}
+
+async function loadWeekStripEntries() {
+  const start = weekDates.value[0]
+  const rawEnd = weekDates.value[weekDates.value.length - 1]
+  const end = rawEnd > todayHk.value ? todayHk.value : rawEnd
+  if (start > end) return
+  try {
+    const rows = await apiRequest<DailyEntry[]>(`/entries?from=${start}&to=${end}`)
+    const merged = new Set(monthEntryDates.value)
+    for (const r of rows) merged.add(r.entry_date)
+    monthEntryDates.value = Array.from(merged)
+  } catch {
+    // Ignore transient failure
+  }
+}
+
+async function loadCalendarMonthEntries() {
+  const { from, to } = getMonthDateRange(calendarYear.value, calendarMonth.value)
+  const clampedTo = to > todayHk.value ? todayHk.value : to
+  if (from > clampedTo) return
+  try {
+    const rows = await apiRequest<DailyEntry[]>(`/entries?from=${from}&to=${clampedTo}`)
+    const merged = new Set(monthEntryDates.value)
+    for (const r of rows) merged.add(r.entry_date)
+    monthEntryDates.value = Array.from(merged)
   } catch {
     // Ignore transient failure
   }
@@ -417,28 +498,87 @@ async function loadSelectedEntry() {
   }
 }
 
+function toggleCalendar() {
+  showCalendar.value = !showCalendar.value
+  if (showCalendar.value) {
+    const [sy, sm] = selectedDate.value.split('-').map(Number)
+    calendarYear.value = sy
+    calendarMonth.value = sm
+    void loadCalendarMonthEntries()
+  }
+}
+
+function shiftCalendarMonth(delta: number) {
+  if (delta > 0 && isAtCurrentMonth.value) return
+  let nextMonth = calendarMonth.value + delta
+  let nextYear = calendarYear.value
+  if (nextMonth < 1) {
+    nextMonth = 12
+    nextYear -= 1
+  } else if (nextMonth > 12) {
+    nextMonth = 1
+    nextYear += 1
+  }
+  const candidate = `${nextYear}-${String(nextMonth).padStart(2, '0')}`
+  if (candidate > todayMonthValue.value) return
+  calendarYear.value = nextYear
+  calendarMonth.value = nextMonth
+  void loadCalendarMonthEntries()
+}
+
+function onCalendarMonthPick(event: any) {
+  const val = String(event?.detail?.value || '')
+  if (!val) return
+  const [y, m] = val.split('-').map(Number)
+  if (!y || !m) return
+  calendarYear.value = y
+  calendarMonth.value = m
+  void loadCalendarMonthEntries()
+}
+
+function pickDateFromCalendar(iso: string) {
+  if (isFutureHkDate(iso)) {
+    return
+  }
+  selectedDate.value = iso
+  // Place the picked date at index 3 (4th of 7 days: 3 prior days on left, 3 following days on right)
+  weekCenterDate.value = iso
+  showCalendar.value = false
+  statusNotice.value = ''
+  void loadSelectedEntry()
+  void loadWeekStripEntries()
+}
+
+function selectDateFromStrip(iso: string) {
+  if (isFutureHkDate(iso)) {
+    return
+  }
+  selectedDate.value = iso
+  statusNotice.value = ''
+  void loadSelectedEntry()
+}
+
+function backToToday() {
+  selectedDate.value = todayHk.value
+  weekCenterDate.value = null
+  showCalendar.value = false
+  const [ty, tm] = todayHk.value.split('-').map(Number)
+  calendarYear.value = ty
+  calendarMonth.value = tm
+  statusNotice.value = ''
+  void loadSelectedEntry()
+}
+
+function openAllRecords() {
+  showCalendar.value = false
+  uni.switchTab({ url: '/pages/trend/index' })
+}
+
 function nudgeWeight(delta: number) {
   const currentNum = Number(weightInput.value)
   const base = Number.isFinite(currentNum) && weightInput.value.trim() ? currentNum : 60.0
   const next = Math.min(MAX_WEIGHT_KG, Math.max(MIN_WEIGHT_KG, Math.round((base + delta) * 10) / 10))
   weightInput.value = next.toFixed(1)
-}
-
-function selectDate(d: string) {
-  if (isFutureHkDate(d)) {
-    statusNotice.value = '不能将未来日期作为已发生的记录保存'
-    return
-  }
-  selectedDate.value = d
-  statusNotice.value = ''
-  void loadSelectedEntry()
-}
-
-function onDatePick(event: any) {
-  const picked = String(event?.detail?.value || '')
-  if (picked) {
-    selectDate(picked)
-  }
 }
 
 function toggleHabit(id: string) {
@@ -505,6 +645,9 @@ async function saveEntry() {
     existingEntry.value = saved
     weightInput.value = saved.weight_kg || ''
     statusNotice.value = `已保存 ${saved.entry_date} 的记录（版本 v${saved.version}）`
+    if (!monthEntryDates.value.includes(saved.entry_date)) {
+      monthEntryDates.value = [...monthEntryDates.value, saved.entry_date]
+    }
     await loadRecentEntries()
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
@@ -542,12 +685,14 @@ async function deleteEntry() {
       `/entries/${selectedDate.value}?expected_version=${existingEntry.value.version}`,
       { method: 'DELETE' },
     )
+    const deletedDate = selectedDate.value
     existingEntry.value = null
     weightInput.value = ''
     mood.value = null
     noteInput.value = ''
     selectedHabitIds.value = []
-    statusNotice.value = `已删除 ${selectedDate.value} 的记录`
+    monthEntryDates.value = monthEntryDates.value.filter((d) => d !== deletedDate)
+    statusNotice.value = `已删除 ${deletedDate} 的记录`
     await loadRecentEntries()
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) {
@@ -577,10 +722,10 @@ async function deleteEntry() {
 }
 
 .date-heading {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   color: #16243E;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.2px;
 }
 
 .weekday-tag {
@@ -592,7 +737,150 @@ async function deleteEntry() {
 .top-actions {
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+.back-today-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E6BF1;
+}
+
+.calendar-card {
+  padding: 16px 14px 14px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cal-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cal-arrow-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #EDF4FF;
+  color: #1E6BF1;
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.cal-arrow-btn--disabled {
+  background: #F6F8FB;
+  color: #CBD5E1;
+}
+
+.cal-month-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #16243E;
+}
+
+.cal-month-caret {
+  font-size: 12px;
+  color: #1E6BF1;
+}
+
+.cal-all-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E6BF1;
+}
+
+.cal-divider {
+  height: 1px;
+  background: #EEF4FC;
+  margin-bottom: 10px;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: 13px;
+  color: #64748B;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 6px;
+  column-gap: 4px;
+}
+
+.cal-cell {
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #16243E;
+  position: relative;
+}
+
+.cal-cell-num {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cal-cell--outside {
+  color: #94A3B8;
+
+  .cal-cell-num {
+    font-weight: 500;
+  }
+}
+
+.cal-cell--future {
+  color: #BAC5D5;
+
+  .cal-cell-num {
+    font-weight: 500;
+  }
+}
+
+.cal-cell--today {
+  background: #EDF4FF;
+  color: #1E6BF1;
+}
+
+.cal-cell--selected {
+  background: linear-gradient(180deg, #2C7BF7 0%, #1B64EC 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(30, 107, 241, 0.25);
+}
+
+.cal-cell-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #1E6BF1;
+  margin-top: 2px;
+}
+
+.cal-cell-dot--selected {
+  background: #FFFFFF;
 }
 
 .week-strip {
@@ -617,6 +905,10 @@ async function deleteEntry() {
   background: linear-gradient(180deg, #2C7BF7 0%, #1B64EC 100%);
   color: #FFFFFF;
   box-shadow: 0 8px 18px rgba(30, 107, 241, 0.28);
+}
+
+.week-day--disabled {
+  opacity: 0.4;
 }
 
 .week-day-top {
@@ -795,34 +1087,6 @@ async function deleteEntry() {
   width: 1px;
   height: 16px;
   background: #E2ECF8;
-}
-
-.action-grid-card {
-  padding: 16px 12px;
-}
-
-.action-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.action-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.action-icon {
-  width: 44px;
-  height: 44px;
-}
-
-.action-label {
-  font-size: 13px;
-  color: #334155;
-  font-weight: 500;
 }
 
 .delete-link {

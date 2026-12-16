@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { buildPosterPreview, createDefaultSharePosterOptions, wrapPosterText } from '../utils/poster'
+import {
+  POSTER_THEMES,
+  buildPosterPreview,
+  createDefaultSharePosterOptions,
+  wrapPosterText,
+} from '../utils/poster'
 
 describe('share poster privacy and layout', () => {
+  it('provides a dedicated artwork image for every theme', () => {
+    expect(POSTER_THEMES).toHaveLength(4)
+    for (const theme of POSTER_THEMES) {
+      expect(theme.imagePath).toBe(`/static/images/poster-${theme.id}.png`)
+      const preview = buildPosterPreview({
+        ...createDefaultSharePosterOptions(),
+        themeId: theme.id,
+        text: '测试主题配图',
+      })
+      expect(preview.theme.imagePath).toBe(theme.imagePath)
+    }
+  })
+
   it('hides weight, goal, date, and nickname by default', () => {
     const opts = createDefaultSharePosterOptions()
     expect(opts.includeWeight).toBe(false)

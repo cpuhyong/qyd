@@ -8,6 +8,7 @@ export interface PosterTheme {
   accent: string
   text: string
   muted: string
+  imagePath: string
 }
 
 export const POSTER_THEMES: PosterTheme[] = [
@@ -19,6 +20,7 @@ export const POSTER_THEMES: PosterTheme[] = [
     accent: '#1E6BF1',
     text: '#1E293B',
     muted: '#64748B',
+    imagePath: '/static/images/poster-sky.png',
   },
   {
     id: 'paper',
@@ -28,6 +30,7 @@ export const POSTER_THEMES: PosterTheme[] = [
     accent: '#3F6F63',
     text: '#2A3531',
     muted: '#6C7874',
+    imagePath: '/static/images/poster-paper.png',
   },
   {
     id: 'sage',
@@ -37,6 +40,7 @@ export const POSTER_THEMES: PosterTheme[] = [
     accent: '#2D5D51',
     text: '#23332E',
     muted: '#5D726B',
+    imagePath: '/static/images/poster-sage.png',
   },
   {
     id: 'apricot',
@@ -46,6 +50,7 @@ export const POSTER_THEMES: PosterTheme[] = [
     accent: '#9E6246',
     text: '#382B24',
     muted: '#7B675D',
+    imagePath: '/static/images/poster-apricot.png',
   },
 ]
 
@@ -86,7 +91,7 @@ export interface PosterPreviewModel {
   footerNotice: string
 }
 
-export function wrapPosterText(text: string, maxCharsPerLine = 18, maxLines = 10): string[] {
+export function wrapPosterText(text: string, maxCharsPerLine = 18, maxLines = 6): string[] {
   const paragraphs = text.replace(/\r\n/g, '\n').split('\n')
   const lines: string[] = []
   for (const para of paragraphs) {
@@ -107,7 +112,7 @@ export function wrapPosterText(text: string, maxCharsPerLine = 18, maxLines = 10
 export function buildPosterPreview(options: SharePosterOptions): PosterPreviewModel {
   const theme = POSTER_THEMES.find((t) => t.id === options.themeId) || POSTER_THEMES[0]
   const body = options.text.trim() || '慢慢来，照自己的节奏生活。'
-  const lines = wrapPosterText(body, 18, 10)
+  const lines = wrapPosterText(body, 18, 6)
 
   const metaParts: string[] = []
   if (options.includeNickname && options.nickname && options.nickname.trim()) {
@@ -134,58 +139,104 @@ export function buildPosterPreview(options: SharePosterOptions): PosterPreviewMo
   }
 }
 
+function traceRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const radius = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.arcTo(x + w, y, x + w, y + h, radius)
+  ctx.arcTo(x + w, y + h, x, y + h, radius)
+  ctx.arcTo(x, y + h, x, y, radius)
+  ctx.arcTo(x, y, x + w, y, radius)
+  ctx.closePath()
+}
+
 export function renderSharePosterToCanvas(
   ctx: CanvasRenderingContext2D,
   options: SharePosterOptions,
   width = 750,
-  height = 1000,
+  height = 1080,
+  themeImage?: CanvasImageSource | null,
 ): void {
   const preview = buildPosterPreview(options)
   const { theme } = preview
 
-  // Background
+  // Outer theme backdrop
   ctx.fillStyle = theme.bg
   ctx.fillRect(0, 0, width, height)
 
-  // Main card
-  const pad = 48
+  // Main rounded white/tinted card
+  const pad = 44
+  const cardX = pad
+  const cardY = pad
+  const cardW = width - pad * 2
+  const cardH = height - pad * 2
+  ctx.save()
+  traceRoundedRect(ctx, cardX, cardY, cardW, cardH, 28)
   ctx.fillStyle = theme.cardBg
-  ctx.fillRect(pad, pad, width - pad * 2, height - pad * 2)
+  ctx.fill()
+  ctx.restore()
 
   // Accent bar
+  const innerX = cardX + 40
+  const innerW = cardW - 80
   ctx.fillStyle = theme.accent
-  ctx.fillRect(pad + 36, pad + 44, 64, 8)
+  traceRoundedRect(ctx, innerX, cardY + 44, 68, 8, 4)
+  ctx.fill()
 
   // Brand title
   ctx.fillStyle = theme.accent
   ctx.font = '600 32px sans-serif'
-  ctx.fillText('轻一点', pad + 36, pad + 104)
+  ctx.fillText('轻一点', innerX, cardY + 102)
 
   // Body lines (plain text only)
   ctx.fillStyle = theme.text
-  ctx.font = '400 34px sans-serif'
-  let y = pad + 190
+  ctx.font = '400 33px sans-serif'
+  let textY = cardY + 178
   for (const line of preview.lines) {
-    ctx.fillText(line, pad + 36, y)
-    y += 56
+    ctx.fillText(line, innerX, textY)
+    textY += 52
   }
+
+  // Middle themed illustration placed right below text and above footer metadata
+  const footerTop = cardY + cardH - 188
+  const imgTop = Math.max(textY + 14, cardY + 360)
+  const imgH = Math.max(220, Math.min(310, footerTop - imgTop - 24))
+  const imgY = Math.min(imgTop, footerTop - imgH - 20)
+
+  ctx.save()
+  traceRoundedRect(ctx, innerX, imgY, innerW, imgH, 22)
+  ctx.clip()
+  if (themeImage) {
+    ctx.drawImage(themeImage, innerX, imgY, innerW, imgH)
+  } else {
+    ctx.fillStyle = theme.bg
+    ctx.fillRect(innerX, imgY, innerW, imgH)
+  }
+  ctx.restore()
 
   // Optional explicitly enabled metrics
   if (preview.optionalMetricLine) {
     ctx.fillStyle = theme.accent
     ctx.font = '500 26px sans-serif'
-    ctx.fillText(preview.optionalMetricLine, pad + 36, height - pad - 150)
+    ctx.fillText(preview.optionalMetricLine, innerX, cardY + cardH - 138)
   }
 
   // Optional nickname / date
   if (preview.metaLine) {
     ctx.fillStyle = theme.muted
     ctx.font = '400 24px sans-serif'
-    ctx.fillText(preview.metaLine, pad + 36, height - pad - 102)
+    ctx.fillText(preview.metaLine, innerX, cardY + cardH - 94)
   }
 
   // Footer
   ctx.fillStyle = theme.muted
   ctx.font = '400 22px sans-serif'
-  ctx.fillText(preview.footerNotice, pad + 36, height - pad - 48)
+  ctx.fillText(preview.footerNotice, innerX, cardY + cardH - 46)
 }
