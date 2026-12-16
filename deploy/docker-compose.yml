@@ -1,0 +1,51 @@
+# 「轻一点」生产 Docker Compose 模板（目标路径待核实：/data/compose/daka/docker-compose.yml）
+# 注意：
+# 1. 不暴露公网端口，仅通过既有 Caddy 外部网络以别名 daka-api 通信。
+# 2. 使用不可变镜像摘要 IMAGE_REF（如 registry/qyd-api@sha256:...）。
+# 3. 启用非 root 运行、只读根文件系统、资源限制与日志轮转。
+
+services:
+  daka-api:
+    image: ${IMAGE_REF:?IMAGE_REF must be set to an immutable image digest}
+    container_name: daka-api
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - ${ENV_FILE:-/data/secrets/daka.env}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - ${DB_HOST_DIR:-/data/databases/daka}:/data/db:rw
+      - ${SUPPRESSION_HOST_DIR:-/data/databases/daka-suppression}:/data/suppression:rw
+    networks:
+      caddy_net:
+        aliases:
+          - daka-api
+    cpus: 0.75
+    mem_limit: 512m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  caddy_net:
+    external: true
+    name: ${CADDY_NETWORK:?CADDY_NETWORK must be verified before deploy}

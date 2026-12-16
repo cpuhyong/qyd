@@ -1,0 +1,30 @@
+{
+  "name": "轻一点",
+  "appid": "__UNI__QINGYIDIAN",
+  "description": "以生活习惯记录为基础，温和陪伴日常节奏",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "uniStatistics": {
+    "enable": false
+  },
+  "h5": {
+    "title": "轻一点",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    },
+    "template": "index.html"
+  },
+  "mp-weixin": {
+    "appid": "REPLACE_WITH_WECHAT_MP_APPID",
+    "setting": {
+      "urlCheck": true,
+      "es6": true,
+      "postcss": true,
+      "minified": true
+    },
+    "usingComponents": true
+  },
+  "vueVersion": "3"
+}

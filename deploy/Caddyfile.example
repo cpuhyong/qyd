@@ -1,0 +1,33 @@
+# 「轻一点」Caddy 配置参考示例（部署前须核实域名、证书、网络名与只读挂载 /srv/daka-h5）
+# 关键约束：
+# 1. 保留 /api 前缀（严禁使用 handle_path 剥除前缀）。
+# 2. Caddy 容器只读挂载 /data/appdata/daka/h5:/srv/daka-h5:ro，且永不删除宿主固定父目录。
+# 3. 入口 / 与 /index.html 设为 no-cache，hash 静态资产可长缓存；未知 API 由后端返回 JSON 404。
+
+dakar.cpuhy.abrdns.com {
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "same-origin"
+        -Server
+    }
+
+    @api path /api /api/* /healthz /readyz
+    handle @api {
+        reverse_proxy daka-api:8000 {
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    handle {
+        root * /srv/daka-h5
+
+        @entry path / /index.html
+        header @entry Cache-Control "no-cache"
+
+        @assets path /assets/*
+        header @assets Cache-Control "public, max-age=31536000, immutable"
+
+        file_server
+    }
+}

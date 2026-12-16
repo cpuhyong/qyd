@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/.venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Node / uni-app
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/unpackage/
+*.local
+npm-debug.log*
+pnpm-debug.log*
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+!deploy/daka.env.example
+!frontend/.env.example
+*.pem
+*.key
+
+# Local databases, backups & runtime artifacts
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.enc
+*.bak
+data/
+tmp/
+.tmp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

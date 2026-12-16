@@ -1,0 +1,97 @@
+{
+  "pages": [
+    {
+      "path": "pages/today/index",
+      "style": {
+        "navigationBarTitleText": "轻一点",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    },
+    {
+      "path": "pages/trend/index",
+      "style": {
+        "navigationBarTitleText": "趋势与目标",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    },
+    {
+      "path": "pages/journal/index",
+      "style": {
+        "navigationBarTitleText": "私人历程",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    },
+    {
+      "path": "pages/share/index",
+      "style": {
+        "navigationBarTitleText": "分享与邀请",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    },
+    {
+      "path": "pages/me/index",
+      "style": {
+        "navigationBarTitleText": "我的与隐私",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    },
+    {
+      "path": "pages/pair/index",
+      "style": {
+        "navigationBarTitleText": "连接小程序账户",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    },
+    {
+      "path": "pages/invite/index",
+      "style": {
+        "navigationBarTitleText": "认识轻一点",
+        "navigationBarBackgroundColor": "#DAEBFD"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "轻一点",
+    "navigationBarBackgroundColor": "#DAEBFD",
+    "backgroundColor": "#F4F8FD"
+  },
+  "tabBar": {
+    "color": "#8492A6",
+    "selectedColor": "#1E6BF1",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/today/index",
+        "text": "今日",
+        "iconPath": "static/tabbar/today.png",
+        "selectedIconPath": "static/tabbar/today-active.png"
+      },
+      {
+        "pagePath": "pages/trend/index",
+        "text": "趋势",
+        "iconPath": "static/tabbar/trend.png",
+        "selectedIconPath": "static/tabbar/trend-active.png"
+      },
+      {
+        "pagePath": "pages/journal/index",
+        "text": "历程",
+        "iconPath": "static/tabbar/journal.png",
+        "selectedIconPath": "static/tabbar/journal-active.png"
+      },
+      {
+        "pagePath": "pages/share/index",
+        "text": "分享",
+        "iconPath": "static/tabbar/share.png",
+        "selectedIconPath": "static/tabbar/share-active.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "static/tabbar/me.png",
+        "selectedIconPath": "static/tabbar/me-active.png"
+      }
+    ]
+  }
+}
