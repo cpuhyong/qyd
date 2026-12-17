@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import binascii
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
@@ -18,10 +20,12 @@ from app.deps import (
     get_rate_limiter,
     serialize_user_profile,
 )
-from app.models import PrivacyConsent, SessionRecord
+from app.models import PrivacyConsent, SessionRecord, UserAvatar
 from app.schemas import (
     AccountDeleteRequest,
     AccountDeleteResponse,
+    AvatarResponse,
+    AvatarUploadRequest,
     PrivacyConsentRequest,
     PrivacyConsentResponse,
     SessionItemResponse,
@@ -36,6 +40,12 @@ from app.time_utils import ensure_utc, utc_now
 router = APIRouter(tags=["account"])
 
 ACCOUNT_DELETE_PHRASES = {"确认删除账户", "DELETE MY ACCOUNT"}
+
+AVATAR_MAX_BYTES = 512 * 1024
+_AVATAR_MAGIC = {
+    "image/jpeg": b"\xff\xd8\xff",
+    "image/png": b"\x89PNG\r\n\x1a\n",
+}
 
 
 @router.get("/me", response_model=UserProfileResponse)
@@ -78,6 +88,65 @@ def update_me(
     user.updated_at = utc_now()
     db.commit()
     return serialize_user_profile(db, user, settings)
+
+
+@router.get("/me/avatar", response_model=AvatarResponse)
+def get_avatar(
+    auth: AuthContext = Depends(get_current_auth),
+    db: Session = Depends(get_db),
+) -> AvatarResponse:
+    avatar = db.get(UserAvatar, auth.user.id)
+    if avatar is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="尚未设置头像")
+    return AvatarResponse(
+        content_type=avatar.content_type,  # type: ignore[arg-type]
+        data_base64=base64.b64encode(avatar.data).decode("ascii"),
+        updated_at=avatar.updated_at,
+    )
+
+
+@router.put("/me/avatar", response_model=UserProfileResponse)
+def put_avatar(
+    payload: AvatarUploadRequest,
+    auth: AuthContext = Depends(get_current_auth),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+) -> UserProfileResponse:
+    try:
+        raw = base64.b64decode(payload.data_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="头像图片数据无效"
+        ) from None
+    if not raw or len(raw) > AVATAR_MAX_BYTES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="头像图片需小于 512KB")
+    if not raw.startswith(_AVATAR_MAGIC[payload.content_type]):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="仅支持 JPEG 或 PNG 格式头像"
+        )
+
+    avatar = db.get(UserAvatar, auth.user.id)
+    if avatar is None:
+        db.add(UserAvatar(user_id=auth.user.id, content_type=payload.content_type, data=raw))
+    else:
+        avatar.content_type = payload.content_type
+        avatar.data = raw
+        avatar.updated_at = utc_now()
+    db.commit()
+    return serialize_user_profile(db, auth.user, settings)
+
+
+@router.delete("/me/avatar", response_model=UserProfileResponse)
+def delete_avatar(
+    auth: AuthContext = Depends(get_current_auth),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+) -> UserProfileResponse:
+    avatar = db.get(UserAvatar, auth.user.id)
+    if avatar is not None:
+        db.delete(avatar)
+        db.commit()
+    return serialize_user_profile(db, auth.user, settings)
 
 
 @router.get("/privacy-consents", response_model=list[PrivacyConsentResponse])

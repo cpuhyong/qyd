@@ -53,6 +53,7 @@ class UserProfileResponse(BaseModel):
 
     id: str
     nickname: str | None
+    has_avatar: bool = False
     age_mode: Literal["unconfirmed", "minor", "adult"]
     goals_enabled: bool
     hide_weight_on_home: bool
@@ -62,6 +63,17 @@ class UserProfileResponse(BaseModel):
     privacy_consented_version: str | None
     privacy_consented_at: datetime | None
     created_at: datetime
+
+
+class AvatarUploadRequest(BaseModel):
+    content_type: Literal["image/jpeg", "image/png"]
+    data_base64: str = Field(min_length=1, max_length=900_000)
+
+
+class AvatarResponse(BaseModel):
+    content_type: Literal["image/jpeg", "image/png"]
+    data_base64: str
+    updated_at: datetime
 
 
 class UpdateProfileRequest(BaseModel):

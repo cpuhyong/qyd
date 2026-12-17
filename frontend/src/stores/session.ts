@@ -5,6 +5,7 @@ import { getDefaultDeviceLabel, getRuntimePlatform } from '../utils/platform'
 export interface UserProfile {
   id: string
   nickname: string | null
+  has_avatar: boolean
   age_mode: 'unconfirmed' | 'minor' | 'adult'
   goals_enabled: boolean
   hide_weight_on_home: boolean

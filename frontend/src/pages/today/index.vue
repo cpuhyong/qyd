@@ -177,31 +177,25 @@
           <text v-if="existingEntry" class="delete-link" @click="confirmDeleteEntry">删除当日记录</text>
         </view>
         <view class="qyd-muted" style="margin-bottom: 10px">
-          只记录愿意勾选的项，未勾选不记零、不扣分。
+          今日习惯：
         </view>
 
-        <view class="qyd-chip-group">
-          <view v-for="habit in habits" :key="habit.id" class="qyd-chip"
+        <view class="qyd-chip-group chip-grid-5">
+          <view v-for="habit in habits" :key="habit.id" class="qyd-chip chip-cell"
             :class="{ 'qyd-chip--active': selectedHabitIds.includes(habit.id) }" @click="toggleHabit(habit.id)">
             {{ selectedHabitIds.includes(habit.id) ? '✓ ' : '' }}{{ habit.name }}
           </view>
         </view>
 
-        <view class="qyd-row" style="margin-top: 12px; margin-bottom: 14px">
-          <input v-model="newHabitName" class="qyd-input" style="flex: 1" maxlength="40"
-            placeholder="添加自定义习惯（如：散步、早睡）" />
-          <button class="qyd-btn qyd-btn--secondary" @click="addCustomHabit">添加</button>
-        </view>
-
-        <view class="qyd-muted" style="margin-bottom: 6px">今日心情：</view>
-        <view class="qyd-chip-group" style="margin-bottom: 14px">
-          <view v-for="m in MOOD_OPTIONS" :key="m.value" class="qyd-chip mood-chip"
+        <view class="qyd-muted" style="margin-top: 12px; margin-bottom: 6px">今日心情：</view>
+        <view class="qyd-chip-group chip-grid-5" style="margin-bottom: 14px">
+          <view v-for="m in MOOD_OPTIONS" :key="m.value" class="qyd-chip chip-cell"
             :class="{ 'qyd-chip--active': mood === m.value }" @click="mood = mood === m.value ? null : m.value">
             {{ m.emoji }} {{ m.label }}
           </view>
         </view>
 
-        <textarea v-model="noteInput" class="qyd-textarea" maxlength="500" placeholder="写一句今天的作息、饮食或小感受（最多 500 字）" />
+        <textarea v-model="noteInput" class="qyd-textarea" maxlength="500" placeholder="写一句今天的作息、饮食或小感受！" />
       </view>
 
       <!-- Recent Records Card -->
@@ -329,7 +323,6 @@ const weightInput = ref('')
 const selectedHabitIds = ref<string[]>([])
 const mood = ref<string | null>(null)
 const noteInput = ref('')
-const newHabitName = ref('')
 const temporarilyRevealWeight = ref(false)
 
 const saving = ref(false)
@@ -530,23 +523,6 @@ function switchToTab(url: string) {
   uni.switchTab({ url })
 }
 
-async function addCustomHabit() {
-  const name = newHabitName.value.trim()
-  if (!name) return
-  try {
-    const created = await apiRequest<HabitDef>('/habits', {
-      method: 'POST',
-      data: { name },
-    })
-    habits.value.push(created)
-    selectedHabitIds.value.push(created.id)
-    newHabitName.value = ''
-    statusNotice.value = `已添加习惯“${created.name}”`
-  } catch (err: any) {
-    networkError.value = err?.message || '添加习惯失败'
-  }
-}
-
 async function saveEntry() {
   statusNotice.value = ''
   networkError.value = ''
@@ -643,9 +619,18 @@ async function deleteEntry() {
 </script>
 
 <style scoped lang="scss">
-.mood-chip {
-  font-size: 14px;
-  padding: 5px 10px;
+.chip-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chip-cell {
+  box-sizing: border-box;
+  padding: 7px 0;
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .top-header {

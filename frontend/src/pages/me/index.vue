@@ -6,6 +6,39 @@
       <view v-if="noticeMsg" class="qyd-banner">{{ noticeMsg }}</view>
       <view v-if="errorMsg" class="qyd-banner qyd-banner--warn">{{ errorMsg }}</view>
 
+      <!-- Avatar & Display Name (WeChat avatar/nickname are chosen by the user, never fetched silently) -->
+      <view class="qyd-card">
+        <view class="profile-head">
+          <!-- #ifdef MP-WEIXIN -->
+          <button class="avatar-btn" open-type="chooseAvatar" @chooseavatar="onChooseWechatAvatar">
+            <image v-if="avatarUrl" :src="avatarUrl" class="avatar-img" mode="aspectFill" />
+            <view v-else class="avatar-blank"><view class="avatar-blank-head" /><view class="avatar-blank-body" /></view>
+          </button>
+          <!-- #endif -->
+          <!-- #ifndef MP-WEIXIN -->
+          <view class="avatar-btn" @click="onPickAvatarFromAlbum">
+            <image v-if="avatarUrl" :src="avatarUrl" class="avatar-img" mode="aspectFill" />
+            <view v-else class="avatar-blank"><view class="avatar-blank-head" /><view class="avatar-blank-body" /></view>
+          </view>
+          <!-- #endif -->
+          <view class="profile-meta">
+            <view class="profile-name">{{ displayName }}</view>
+            <view class="qyd-muted">
+              {{ sessionState.user.has_avatar ? '点击头像可更换' : '点击头像设置（可选用微信头像）' }}
+            </view>
+            <text v-if="sessionState.user.has_avatar" class="remove-avatar-link" @click="removeAvatar">移除头像</text>
+          </view>
+        </view>
+
+        <view class="qyd-row" style="margin-top: 12px">
+          <input v-model="nicknameInput" class="qyd-input" style="flex: 1" maxlength="40" :type="nicknameInputType"
+            placeholder="可选昵称（仅用于个人展示或主动分享）" />
+          <button class="qyd-btn qyd-btn--secondary" @click="saveProfile({ nickname: nicknameInput })">
+            保存
+          </button>
+        </view>
+      </view>
+
       <!-- Profile & Age Mode -->
       <view class="qyd-card">
         <view class="qyd-row-inline" style="margin-bottom: 6px">
@@ -13,44 +46,22 @@
           <view class="qyd-title" style="margin-bottom: 0">个人偏好与年龄段声明</view>
         </view>
         <view class="qyd-muted" style="margin-bottom: 8px">
-          不默认收集完整生日、手机号或真实姓名。未确认成年或未成年仅进入生活习惯记录模式。
-        </view>
-
-        <view class="qyd-row" style="margin-bottom: 12px">
-          <input
-            v-model="nicknameInput"
-            class="qyd-input"
-            style="flex: 1"
-            maxlength="40"
-            placeholder="可选昵称（仅用于个人展示或主动分享）"
-          />
-          <button class="qyd-btn qyd-btn--secondary" @click="saveProfile({ nickname: nicknameInput })">
-            保存
-          </button>
+          不默认收集完整生日、手机号或真实姓名。未确认成年或未成年仅进入生活习惯记录模式，成年可选目标。
         </view>
 
         <view class="qyd-muted" style="margin-bottom: 6px">年龄段自我声明：</view>
         <view class="qyd-chip-group" style="margin-bottom: 12px">
-          <view
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': sessionState.user.age_mode === 'unconfirmed' }"
-            @click="saveProfile({ age_mode: 'unconfirmed' })"
-          >
-            暂未确认（习惯模式）
+          <view class="qyd-chip" :class="{ 'qyd-chip--active': sessionState.user.age_mode === 'unconfirmed' }"
+            @click="saveProfile({ age_mode: 'unconfirmed' })">
+            暂未确认
           </view>
-          <view
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': sessionState.user.age_mode === 'minor' }"
-            @click="saveProfile({ age_mode: 'minor' })"
-          >
-            未满 18 岁（习惯模式）
+          <view class="qyd-chip" :class="{ 'qyd-chip--active': sessionState.user.age_mode === 'minor' }"
+            @click="saveProfile({ age_mode: 'minor' })">
+            未满 18 岁
           </view>
-          <view
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': sessionState.user.age_mode === 'adult' }"
-            @click="saveProfile({ age_mode: 'adult' })"
-          >
-            已满 18 岁（可选目标）
+          <view class="qyd-chip" :class="{ 'qyd-chip--active': sessionState.user.age_mode === 'adult' }"
+            @click="saveProfile({ age_mode: 'adult' })">
+            已满 18 岁
           </view>
         </view>
 
@@ -58,20 +69,15 @@
           <text>首页隐藏体重数字</text>
           <text class="qyd-muted">{{ sessionState.user.hide_weight_on_home ? '已开启' : '已关闭' }}</text>
         </view>
-        <view
-          class="toggle-row"
-          @click="saveProfile({ hide_goal_line_on_trend: !sessionState.user.hide_goal_line_on_trend })"
-        >
+        <view class="toggle-row"
+          @click="saveProfile({ hide_goal_line_on_trend: !sessionState.user.hide_goal_line_on_trend })">
           <text>趋势图默认隐藏目标线</text>
           <text class="qyd-muted">{{ sessionState.user.hide_goal_line_on_trend ? '已开启' : '已关闭' }}</text>
         </view>
-        <view
-          class="toggle-row"
-          @click="saveProfile({ reminder_enabled: !sessionState.user.reminder_enabled })"
-        >
+        <view class="toggle-row" @click="saveProfile({ reminder_enabled: !sessionState.user.reminder_enabled })">
           <view>
             <view>自愿提醒偏好</view>
-            <view class="qyd-muted">仅记录偏好；小程序提醒需核实订阅模板资格并真机验证后才启用</view>
+            <view class="qyd-muted">小程序提醒需核实订阅模板资格并真机验证后才启用</view>
           </view>
           <text class="qyd-muted">{{ sessionState.user.reminder_enabled ? '已开启' : '已关闭' }}</text>
         </view>
@@ -84,13 +90,7 @@
           在手机浏览器打开「轻一点」网页版获取 6 位配对码，在此核对设备信息并确认连接同一账户。
         </view>
         <view class="qyd-row">
-          <input
-            v-model="pairCodeInput"
-            class="qyd-input"
-            style="flex: 1"
-            maxlength="12"
-            placeholder="输入 6 位配对码"
-          />
+          <input v-model="pairCodeInput" class="qyd-input" style="flex: 1" maxlength="12" placeholder="输入 6 位配对码" />
           <button class="qyd-btn qyd-btn--secondary" @click="inspectPairCode">查看设备</button>
         </view>
         <view v-if="inspectedPairing" class="qyd-banner" style="margin-top: 10px">
@@ -159,12 +159,7 @@
         <view class="qyd-muted" style="margin-bottom: 8px">
           将立即撤销全部设备会话并删除您的记录、目标、日记与身份绑定。如需继续，请在下方输入“确认删除账户”：
         </view>
-        <input
-          v-model="deletePhrase"
-          class="qyd-input"
-          placeholder="请输入：确认删除账户"
-          style="margin-bottom: 10px"
-        />
+        <input v-model="deletePhrase" class="qyd-input" placeholder="请输入：确认删除账户" style="margin-bottom: 10px" />
         <button class="qyd-btn qyd-btn--danger qyd-btn--full" @click="handleDeleteAccount">
           永久删除账户
         </button>
@@ -174,11 +169,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import AuthGateCard from '../../components/AuthGateCard.vue'
 import { logoutCurrentSession, refreshCurrentUser, sessionState } from '../../stores/session'
 import { apiRequest } from '../../utils/api'
+import {
+  chooseAvatarFromAlbum,
+  fetchAvatarDataUrl,
+  uploadAvatarFromPath,
+} from '../../utils/avatar'
 import { getApiBaseUrl, getRuntimePlatform } from '../../utils/platform'
 
 interface SessionItem {
@@ -191,6 +191,9 @@ interface SessionItem {
 
 const platform = getRuntimePlatform()
 const nicknameInput = ref('')
+const avatarUrl = ref('')
+const nicknameInputType = platform === 'mp-weixin' ? 'nickname' : 'text'
+const displayName = computed(() => sessionState.user?.nickname?.trim() || '默认用户')
 const sessions = ref<SessionItem[]>([])
 const pairCodeInput = ref('')
 const inspectedPairing = ref<{ pairing_id: string; device_label: string } | null>(null)
@@ -208,7 +211,64 @@ async function loadAll() {
   const user = await refreshCurrentUser()
   if (!user) return
   nicknameInput.value = user.nickname || ''
+  await loadAvatar()
   await loadSessions()
+}
+
+async function loadAvatar() {
+  if (!sessionState.user?.has_avatar) {
+    avatarUrl.value = ''
+    return
+  }
+  try {
+    avatarUrl.value = await fetchAvatarDataUrl()
+  } catch {
+    avatarUrl.value = ''
+  }
+}
+
+async function applyAvatarFromPath(path: string) {
+  noticeMsg.value = ''
+  errorMsg.value = ''
+  try {
+    await uploadAvatarFromPath(path)
+    const user = await refreshCurrentUser()
+    if (user) {
+      await loadAvatar()
+    }
+    noticeMsg.value = '头像已更新'
+  } catch (err: any) {
+    errorMsg.value = err?.message || '头像保存失败'
+  }
+}
+
+async function onChooseWechatAvatar(e: any) {
+  const path = e?.detail?.avatarUrl
+  if (path) {
+    await applyAvatarFromPath(path)
+  }
+}
+
+async function onPickAvatarFromAlbum() {
+  try {
+    const path = await chooseAvatarFromAlbum()
+    await applyAvatarFromPath(path)
+  } catch {
+    // User cancelled the picker
+  }
+}
+
+async function removeAvatar() {
+  noticeMsg.value = ''
+  errorMsg.value = ''
+  try {
+    const updated = await apiRequest('/me/avatar', { method: 'DELETE' })
+    sessionState.user = updated
+    avatarUrl.value = ''
+    noticeMsg.value = '头像已移除'
+  } catch (err: any) {
+    errorMsg.value = err?.message || '移除头像失败'
+  }
 }
 
 async function loadSessions() {
@@ -336,6 +396,86 @@ async function handleDeleteAccount() {
 </script>
 
 <style scoped lang="scss">
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-btn {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  overflow: hidden;
+  line-height: 1;
+
+  &::after {
+    border: none;
+  }
+}
+
+.avatar-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+
+.avatar-blank {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #E8EEF7;
+  overflow: hidden;
+}
+
+.avatar-blank-head {
+  position: absolute;
+  top: 13px;
+  left: 22px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #C5D1E3;
+}
+
+.avatar-blank-body {
+  position: absolute;
+  top: 38px;
+  left: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #C5D1E3;
+}
+
+.profile-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.remove-avatar-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #94A3B8;
+}
+
+.profile-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1E293B;
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .toggle-row {
   display: flex;
   justify-content: space-between;

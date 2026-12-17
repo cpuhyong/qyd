@@ -2,19 +2,11 @@
   <view class="qyd-page">
     <view class="qyd-card">
       <view class="qyd-chip-group" style="margin-top: 0">
-        <view
-          class="qyd-chip"
-          :class="{ 'qyd-chip--active': activeTab === 'poster' }"
-          @click="activeTab = 'poster'"
-        >
-          分享海报（静态快照）
+        <view class="qyd-chip" :class="{ 'qyd-chip--active': activeTab === 'poster' }" @click="activeTab = 'poster'">
+          分享海报
         </view>
-        <view
-          class="qyd-chip"
-          :class="{ 'qyd-chip--active': activeTab === 'invite' }"
-          @click="activeTab = 'invite'"
-        >
-          邀请好友入口
+        <view class="qyd-chip" :class="{ 'qyd-chip--active': activeTab === 'invite' }" @click="activeTab = 'invite'">
+          邀请好友
         </view>
       </view>
     </view>
@@ -33,34 +25,20 @@
         <view v-if="recentJournals.length > 0" style="margin-bottom: 10px">
           <view class="qyd-muted" style="margin-bottom: 6px">从近期日记选一段（选填）：</view>
           <view class="qyd-chip-group">
-            <view
-              v-for="j in recentJournals"
-              :key="j.id"
-              class="qyd-chip"
-              @click="pickJournalSnippet(j)"
-            >
+            <view v-for="j in recentJournals" :key="j.id" class="qyd-chip" @click="pickJournalSnippet(j)">
               {{ j.entry_date }} · {{ (j.title || j.content).slice(0, 10) }}
             </view>
           </view>
         </view>
 
-        <textarea
-          v-model="posterOptions.text"
-          class="qyd-textarea"
-          maxlength="240"
-          placeholder="输入想分享的一段文字（仅本次快照使用）"
-          style="margin-bottom: 10px"
-        />
+        <textarea v-model="posterOptions.text" class="qyd-textarea" maxlength="240" placeholder="输入想分享的一段文字（仅本次快照使用）"
+          style="margin-bottom: 10px" />
 
         <view class="qyd-muted" style="margin-bottom: 6px">选择主题风格：</view>
         <view class="qyd-chip-group" style="margin-bottom: 12px">
-          <view
-            v-for="theme in POSTER_THEMES"
-            :key="theme.id"
-            class="qyd-chip"
+          <view v-for="theme in POSTER_THEMES" :key="theme.id" class="qyd-chip"
             :class="{ 'qyd-chip--active': posterOptions.themeId === theme.id }"
-            @click="posterOptions.themeId = theme.id"
-          >
+            @click="posterOptions.themeId = theme.id">
             {{ theme.name }}
           </view>
         </view>
@@ -69,35 +47,21 @@
           以下信息默认全部隐藏，仅在您主动开启时显示：
         </view>
         <view class="qyd-chip-group" style="margin-bottom: 12px">
-          <view
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': posterOptions.includeNickname }"
-            @click="posterOptions.includeNickname = !posterOptions.includeNickname"
-          >
+          <view class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeNickname }"
+            @click="posterOptions.includeNickname = !posterOptions.includeNickname">
             {{ posterOptions.includeNickname ? '☑ 显示昵称' : '☐ 隐藏昵称' }}
           </view>
-          <view
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': posterOptions.includeDate }"
-            @click="posterOptions.includeDate = !posterOptions.includeDate"
-          >
-            {{ posterOptions.includeDate ? '☑ 显示日期' : '☐ 隐藏日期（默认）' }}
+          <view class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeDate }"
+            @click="posterOptions.includeDate = !posterOptions.includeDate">
+            {{ posterOptions.includeDate ? '☑ 显示日期' : '☐ 隐藏日期' }}
           </view>
-          <view
-            v-if="latestWeightKg"
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': posterOptions.includeWeight }"
-            @click="posterOptions.includeWeight = !posterOptions.includeWeight"
-          >
-            {{ posterOptions.includeWeight ? '☑ 显示体重' : '☐ 隐藏体重（默认）' }}
+          <view v-if="latestWeightKg" class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeWeight }"
+            @click="posterOptions.includeWeight = !posterOptions.includeWeight">
+            {{ posterOptions.includeWeight ? '☑ 显示体重' : '☐ 隐藏体重' }}
           </view>
-          <view
-            v-if="adultGoalKg"
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': posterOptions.includeGoal }"
-            @click="posterOptions.includeGoal = !posterOptions.includeGoal"
-          >
-            {{ posterOptions.includeGoal ? '☑ 显示目标' : '☐ 隐藏目标（默认）' }}
+          <view v-if="adultGoalKg" class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeGoal }"
+            @click="posterOptions.includeGoal = !posterOptions.includeGoal">
+            {{ posterOptions.includeGoal ? '☑ 显示目标' : '☐ 隐藏目标' }}
           </view>
         </view>
 
@@ -110,17 +74,9 @@
               {{ preview.lines.join('\n') }}
             </view>
             <view class="preview-artwork-wrap">
-              <image
-                :src="preview.theme.imagePath"
-                mode="aspectFill"
-                class="preview-artwork"
-              />
+              <image :src="preview.theme.imagePath" mode="aspectFill" class="preview-artwork" />
             </view>
-            <view
-              v-if="preview.optionalMetricLine"
-              class="preview-metric"
-              :style="{ color: preview.theme.accent }"
-            >
+            <view v-if="preview.optionalMetricLine" class="preview-metric" :style="{ color: preview.theme.accent }">
               {{ preview.optionalMetricLine }}
             </view>
             <view v-if="preview.metaLine" class="preview-meta" :style="{ color: preview.theme.muted }">
@@ -141,11 +97,7 @@
             图片已在本机生成。基础分享方式为保存图片后自行发布；直接分享至朋友圈需在微信后台与真机核实资格后启用。
           </view>
           <image :src="generatedImageUrl" mode="widthFix" class="generated-img" />
-          <button
-            class="qyd-btn qyd-btn--secondary qyd-btn--full"
-            style="margin-top: 8px"
-            @click="saveGeneratedPoster"
-          >
+          <button class="qyd-btn qyd-btn--secondary qyd-btn--full" style="margin-top: 8px" @click="saveGeneratedPoster">
             保存图片到本地
           </button>
         </view>
@@ -156,11 +108,7 @@
 
         <!-- Offscreen canvas for Mini Program export -->
         <!-- #ifdef MP-WEIXIN -->
-        <canvas
-          canvas-id="qydSharePosterCanvas"
-          id="qydSharePosterCanvas"
-          class="offscreen-canvas"
-        />
+        <canvas canvas-id="qydSharePosterCanvas" id="qydSharePosterCanvas" class="offscreen-canvas" />
         <!-- #endif -->
       </view>
     </view>
@@ -175,11 +123,8 @@
 
         <view v-if="inviteInfo">
           <view v-if="inviteInfo.available && inviteInfo.image_base64" style="text-align: center">
-            <image
-              :src="`data:${inviteInfo.content_type || 'image/png'};base64,${inviteInfo.image_base64}`"
-              mode="aspectFit"
-              class="wxacode-img"
-            />
+            <image :src="`data:${inviteInfo.content_type || 'image/png'};base64,${inviteInfo.image_base64}`"
+              mode="aspectFit" class="wxacode-img" />
             <view class="qyd-muted">扫码进入「轻一点」通用介绍页</view>
           </view>
 

@@ -14,6 +14,7 @@ from app.models import (
     PrivacyConsent,
     SessionRecord,
     User,
+    UserAvatar,
 )
 from app.schemas import UserProfileResponse
 from app.security import (
@@ -27,11 +28,11 @@ from app.security import (
 from app.time_utils import ensure_utc, utc_now
 
 PRESET_HABITS = (
-    ("规律作息", 10),
+    ("睡好觉", 10),
     ("喝够水", 20),
-    ("轻度活动", 30),
-    ("好好吃饭", 40),
-    ("放松休息", 50),
+    ("有运动", 30),
+    ("吃好饭", 40),
+    ("放轻松", 50),
 )
 
 
@@ -115,6 +116,8 @@ def serialize_user_profile(db: Session, user: User, settings: Settings) -> UserP
     return UserProfileResponse(
         id=user.id,
         nickname=user.nickname,
+        has_avatar=db.scalar(select(UserAvatar.user_id).where(UserAvatar.user_id == user.id))
+        is not None,
         age_mode=user.age_mode,  # type: ignore[arg-type]
         goals_enabled=(user.age_mode == "adult"),
         hide_weight_on_home=user.hide_weight_on_home,
