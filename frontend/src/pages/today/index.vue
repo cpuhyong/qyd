@@ -10,11 +10,7 @@
           <text class="weekday-tag">周{{ selectedWeekday }}</text>
         </view>
         <view class="top-actions">
-          <text
-            v-if="showCalendar || selectedDate !== todayHk"
-            class="back-today-link"
-            @click="backToToday"
-          >
+          <text v-if="showCalendar || selectedDate !== todayHk" class="back-today-link" @click="backToToday">
             回今天
           </text>
           <view class="qyd-pill-white" @click="toggleCalendar">
@@ -29,23 +25,15 @@
         <view class="cal-header">
           <view class="cal-nav-group">
             <view class="cal-arrow-btn" @click="shiftCalendarMonth(-1)">‹</view>
-            <picker
-              mode="date"
-              fields="month"
-              :value="calendarMonthValue"
-              :end="todayMonthValue"
-              @change="onCalendarMonthPick"
-            >
+            <picker mode="date" fields="month" :value="calendarMonthValue" :end="todayMonthValue"
+              @change="onCalendarMonthPick">
               <view class="cal-month-title">
                 <text>{{ calendarYear }} 年 {{ calendarMonth }} 月</text>
                 <text class="cal-month-caret">▾</text>
               </view>
             </picker>
-            <view
-              class="cal-arrow-btn"
-              :class="{ 'cal-arrow-btn--disabled': isAtCurrentMonth }"
-              @click="shiftCalendarMonth(1)"
-            >
+            <view class="cal-arrow-btn" :class="{ 'cal-arrow-btn--disabled': isAtCurrentMonth }"
+              @click="shiftCalendarMonth(1)">
               ›
             </view>
           </view>
@@ -59,40 +47,25 @@
         </view>
 
         <view class="cal-grid">
-          <view
-            v-for="cell in calendarCells"
-            :key="cell.iso"
-            class="cal-cell"
-            :class="{
-              'cal-cell--selected': cell.iso === selectedDate,
-              'cal-cell--today': cell.iso === todayHk && cell.iso !== selectedDate,
-              'cal-cell--outside': !cell.inCurrentMonth,
-              'cal-cell--future': cell.iso > todayHk,
-            }"
-            @click="pickDateFromCalendar(cell.iso)"
-          >
+          <view v-for="cell in calendarCells" :key="cell.iso" class="cal-cell" :class="{
+            'cal-cell--selected': cell.iso === selectedDate,
+            'cal-cell--today': cell.iso === todayHk && cell.iso !== selectedDate,
+            'cal-cell--outside': !cell.inCurrentMonth,
+            'cal-cell--future': cell.iso > todayHk,
+          }" @click="pickDateFromCalendar(cell.iso)">
             <text class="cal-cell-num">{{ cell.day }}</text>
-            <view
-              v-if="loggedDateSet.has(cell.iso)"
-              class="cal-cell-dot"
-              :class="{ 'cal-cell-dot--selected': cell.iso === selectedDate }"
-            />
+            <view v-if="loggedDateSet.has(cell.iso)" class="cal-cell-dot"
+              :class="{ 'cal-cell-dot--selected': cell.iso === selectedDate }" />
           </view>
         </view>
       </view>
 
       <!-- 7-Day Horizontal Calendar Strip -->
       <view v-else class="week-strip">
-        <view
-          v-for="d in weekDates"
-          :key="d"
-          class="week-day"
-          :class="{
-            'week-day--active': selectedDate === d,
-            'week-day--disabled': d > todayHk,
-          }"
-          @click="selectDateFromStrip(d)"
-        >
+        <view v-for="d in weekDates" :key="d" class="week-day" :class="{
+          'week-day--active': selectedDate === d,
+          'week-day--disabled': d > todayHk,
+        }" @click="selectDateFromStrip(d)">
           <text class="week-day-top">{{ d === todayHk ? '今天' : getWeekdayShort(d) }}</text>
           <text class="week-day-num">{{ Number(d.slice(8, 10)) }}</text>
           <text class="week-day-status">
@@ -139,16 +112,8 @@
                   : '点此输入'
               }}
             </text>
-            <input
-              v-else
-              v-model="weightInput"
-              class="hero-weight-inline-input"
-              :password="shouldHideWeight"
-              type="digit"
-              focus
-              placeholder="如 62.5"
-              @blur="showDirectInput = false"
-            />
+            <input v-else v-model="weightInput" class="hero-weight-inline-input" :password="shouldHideWeight"
+              type="digit" focus placeholder="如 62.5" @blur="showDirectInput = false" />
             <text class="hero-unit">(kg)</text>
           </view>
 
@@ -165,15 +130,10 @@
           <view class="ruler-control">
             <view class="step-circle" @click="nudgeWeight(-0.1)">−</view>
             <view class="ruler-track">
-              <view
-                v-for="tick in RULER_TICKS"
-                :key="tick"
-                class="ruler-tick"
-                :class="{
-                  'ruler-tick--major': tick % 5 === 0,
-                  'ruler-tick--center': tick === 10,
-                }"
-              />
+              <view v-for="tick in RULER_TICKS" :key="tick" class="ruler-tick" :class="{
+                'ruler-tick--major': tick % 5 === 0,
+                'ruler-tick--center': tick === 10,
+              }" />
               <view class="ruler-pointer" />
             </view>
             <view class="step-circle" @click="nudgeWeight(0.1)">+</view>
@@ -212,7 +172,7 @@
         <view class="qyd-row" style="margin-bottom: 6px">
           <view class="qyd-row-inline">
             <image src="/static/icons/checklist.png" class="qyd-icon-sm" />
-            <view class="qyd-title" style="margin-bottom: 0">生活习惯与心情（选填）</view>
+            <view class="qyd-title" style="margin-bottom: 0">生活习惯与心情</view>
           </view>
           <text v-if="existingEntry" class="delete-link" @click="confirmDeleteEntry">删除当日记录</text>
         </view>
@@ -221,47 +181,27 @@
         </view>
 
         <view class="qyd-chip-group">
-          <view
-            v-for="habit in habits"
-            :key="habit.id"
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': selectedHabitIds.includes(habit.id) }"
-            @click="toggleHabit(habit.id)"
-          >
+          <view v-for="habit in habits" :key="habit.id" class="qyd-chip"
+            :class="{ 'qyd-chip--active': selectedHabitIds.includes(habit.id) }" @click="toggleHabit(habit.id)">
             {{ selectedHabitIds.includes(habit.id) ? '✓ ' : '' }}{{ habit.name }}
           </view>
         </view>
 
         <view class="qyd-row" style="margin-top: 12px; margin-bottom: 14px">
-          <input
-            v-model="newHabitName"
-            class="qyd-input"
-            style="flex: 1"
-            maxlength="40"
-            placeholder="添加自定义习惯（如：散步、早睡）"
-          />
+          <input v-model="newHabitName" class="qyd-input" style="flex: 1" maxlength="40"
+            placeholder="添加自定义习惯（如：散步、早睡）" />
           <button class="qyd-btn qyd-btn--secondary" @click="addCustomHabit">添加</button>
         </view>
 
         <view class="qyd-muted" style="margin-bottom: 6px">今日心情：</view>
-        <view class="qyd-chip-group" style="margin-bottom: 12px">
-          <view
-            v-for="m in MOOD_OPTIONS"
-            :key="m.value"
-            class="qyd-chip"
-            :class="{ 'qyd-chip--active': mood === m.value }"
-            @click="mood = mood === m.value ? null : m.value"
-          >
+        <view class="qyd-chip-group" style="margin-bottom: 14px">
+          <view v-for="m in MOOD_OPTIONS" :key="m.value" class="qyd-chip mood-chip"
+            :class="{ 'qyd-chip--active': mood === m.value }" @click="mood = mood === m.value ? null : m.value">
             {{ m.emoji }} {{ m.label }}
           </view>
         </view>
 
-        <textarea
-          v-model="noteInput"
-          class="qyd-textarea"
-          maxlength="500"
-          placeholder="写一句今天的作息、饮食或小感受（最多 500 字）"
-        />
+        <textarea v-model="noteInput" class="qyd-textarea" maxlength="500" placeholder="写一句今天的作息、饮食或小感受（最多 500 字）" />
       </view>
 
       <!-- Recent Records Card -->
@@ -273,12 +213,8 @@
         <view v-if="recentEntries.length === 0" class="qyd-muted">
           暂无记录，点上方按钮开始第一笔轻松记录吧。
         </view>
-        <view
-          v-for="item in recentEntries"
-          :key="item.id"
-          class="history-row"
-          @click="pickDateFromCalendar(item.entry_date)"
-        >
+        <view v-for="item in recentEntries" :key="item.id" class="history-row"
+          @click="pickDateFromCalendar(item.entry_date)">
           <view>
             <text style="font-weight: 600; color: #1E293B">{{ item.entry_date }}</text>
             <text class="qyd-muted" style="margin-left: 8px">
@@ -343,7 +279,7 @@ const MOOD_OPTIONS = [
   { value: 'happy', label: '开心', emoji: '😊' },
   { value: 'neutral', label: '平淡', emoji: '☁️' },
   { value: 'tired', label: '疲惫', emoji: '🌙' },
-  { value: 'stressed', label: '有压力', emoji: '🍃' },
+  { value: 'stressed', label: '压力', emoji: '🍃' },
 ]
 
 const CALENDAR_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
@@ -707,6 +643,11 @@ async function deleteEntry() {
 </script>
 
 <style scoped lang="scss">
+.mood-chip {
+  font-size: 14px;
+  padding: 5px 10px;
+}
+
 .top-header {
   display: flex;
   align-items: center;
