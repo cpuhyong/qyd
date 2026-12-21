@@ -1,8 +1,8 @@
 page,
 body {
-  background: linear-gradient(180deg, #DAEBFD 0%, #ECF4FF 190px, #F4F8FD 380px, #F4F8FD 100%);
-  background-color: #F4F8FD;
-  color: #1E293B;
+  background: linear-gradient(180deg, #E6D5C3 0%, #EFE3D5 190px, #F6EFE7 380px, #F6EFE7 100%);
+  background-color: #F6EFE7;
+  color: #3B281B;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   line-height: 1.55;
   box-sizing: border-box;
@@ -35,26 +35,26 @@ button::after {
   border-radius: 20px;
   padding: 18px;
   margin-bottom: 14px;
-  box-shadow: 0 8px 24px rgba(30, 107, 241, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 8px 24px rgba(92, 64, 42, 0.08), 0 1px 3px rgba(68, 46, 30, 0.04);
 }
 
 .qyd-title {
   font-size: 18px;
   font-weight: 700;
-  color: #1E293B;
+  color: #3B281B;
   margin-bottom: 8px;
   letter-spacing: 0.2px;
 }
 
 .qyd-subtitle {
   font-size: 14px;
-  color: #64748B;
+  color: #7D6857;
   margin-bottom: 10px;
 }
 
 .qyd-muted {
   font-size: 13px;
-  color: #64748B;
+  color: #7D6857;
 }
 
 .qyd-row {
@@ -93,17 +93,17 @@ button::after {
 .qyd-chip {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid #E2ECF8;
-  background: #F7FAFF;
-  color: #334155;
+  border: 1px solid #E8DACB;
+  background: #FBF7F2;
+  color: #563F2E;
   font-size: 14px;
   transition: all 0.15s ease;
 }
 
 .qyd-chip--active {
-  background: #E8F1FF;
-  border-color: #1E6BF1;
-  color: #1A5CD8;
+  background: #F3E4D4;
+  border-color: #8B5E3C;
+  color: #6B4427;
   font-weight: 600;
 }
 
@@ -114,26 +114,26 @@ button::after {
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
-  color: #1E6BF1;
+  color: #8B5E3C;
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 3px 10px rgba(30, 107, 241, 0.08);
+  box-shadow: 0 3px 10px rgba(92, 64, 42, 0.1);
 }
 
 .qyd-pill-white--active {
-  background: #1E6BF1;
+  background: #8B5E3C;
   color: #FFFFFF;
 }
 
 .qyd-input,
 .qyd-textarea {
   width: 100%;
-  border: 1px solid #DCE7F5;
+  border: 1px solid #E5D6C5;
   border-radius: 14px;
   padding: 11px 14px;
-  background: #F8FBFF;
+  background: #FCF9F5;
   font-size: 15px;
-  color: #1E293B;
+  color: #3B281B;
 }
 
 .qyd-textarea {
@@ -149,10 +149,10 @@ button::after {
   font-size: 15px;
   font-weight: 600;
   border: none;
-  background: linear-gradient(90deg, #2D7DF8 0%, #1B64EC 100%);
+  background: linear-gradient(90deg, #9C6D49 0%, #7A4F30 100%);
   color: #FFFFFF;
   line-height: 1.3;
-  box-shadow: 0 6px 16px rgba(30, 107, 241, 0.24);
+  box-shadow: 0 6px 16px rgba(122, 79, 48, 0.26);
 }
 
 .qyd-btn--full {
@@ -160,41 +160,41 @@ button::after {
 }
 
 .qyd-btn--secondary {
-  background: #EBF3FF;
-  color: #1A5CD8;
+  background: #F3E6D8;
+  color: #6E472B;
   box-shadow: none;
 }
 
 .qyd-btn--ghost {
   background: #FFFFFF;
-  border: 1px solid #D8E4F3;
-  color: #334155;
+  border: 1px solid #DFCEBC;
+  color: #563F2E;
   box-shadow: none;
 }
 
 .qyd-btn--danger {
-  background: #FFF2EE;
-  border: 1px solid #F4C4B6;
-  color: #C24D33;
+  background: #FDF0EB;
+  border: 1px solid #EBC0B1;
+  color: #B44830;
   box-shadow: none;
 }
 
 .qyd-banner {
   padding: 12px 14px;
   border-radius: 14px;
-  background: #EBF3FF;
-  color: #1D4ED8;
+  background: #F4E9DC;
+  color: #6B4427;
   font-size: 13px;
   margin-bottom: 12px;
 }
 
 .qyd-banner--warn {
-  background: #FFF2EE;
-  color: #B44830;
+  background: #FDF0EB;
+  color: #A8442C;
 }
 
 .qyd-link {
-  color: #1E6BF1;
+  color: #8B5E3C;
   font-size: 14px;
   font-weight: 600;
 }
@@ -229,21 +229,21 @@ button::after {
 /* #ifdef H5 */
 @media screen and (min-width: 520px) {
   body {
-    background: #E9F0F8;
+    background: #E5D7C8;
   }
 
   .qyd-page {
-    background: linear-gradient(180deg, #DAEBFD 0%, #ECF4FF 190px, #F4F8FD 380px, #F4F8FD 100%);
-    box-shadow: 0 0 36px rgba(15, 23, 42, 0.08);
+    background: linear-gradient(180deg, #E6D5C3 0%, #EFE3D5 190px, #F6EFE7 380px, #F6EFE7 100%);
+    box-shadow: 0 0 36px rgba(74, 52, 34, 0.12);
   }
 
   .uni-tabbar {
     max-width: 480px;
     left: 50% !important;
     transform: translateX(-50%);
-    border-left: 1px solid #E4EDF8;
-    border-right: 1px solid #E4EDF8;
-    box-shadow: 0 -4px 16px rgba(30, 107, 241, 0.06);
+    border-left: 1px solid #E8DDD0;
+    border-right: 1px solid #E8DDD0;
+    box-shadow: 0 -4px 16px rgba(92, 64, 42, 0.07);
   }
 }
 /* #endif */

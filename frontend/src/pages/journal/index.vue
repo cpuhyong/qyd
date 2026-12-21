@@ -258,7 +258,7 @@ async function deleteJournal(item: JournalItem) {
 <style scoped lang="scss">
 .journal-item {
   padding: 12px 0;
-  border-bottom: 1px solid #EEF4FC;
+  border-bottom: 1px solid #EFE4D8;
 }
 
 .journal-item:last-child {
@@ -268,6 +268,6 @@ async function deleteJournal(item: JournalItem) {
 .journal-body {
   margin-top: 8px;
   font-size: 15px;
-  color: #1E293B;
+  color: #3B281B;
 }
 </style>

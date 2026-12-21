@@ -430,7 +430,7 @@ async function handleDeleteAccount() {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #E8EEF7;
+  background: #F2E5D7;
   overflow: hidden;
 }
 
@@ -441,7 +441,7 @@ async function handleDeleteAccount() {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #C5D1E3;
+  background: #D2B9A1;
 }
 
 .avatar-blank-body {
@@ -451,7 +451,7 @@ async function handleDeleteAccount() {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #C5D1E3;
+  background: #D2B9A1;
 }
 
 .profile-meta {
@@ -463,13 +463,13 @@ async function handleDeleteAccount() {
   display: inline-block;
   margin-top: 4px;
   font-size: 13px;
-  color: #94A3B8;
+  color: #9C8A7A;
 }
 
 .profile-name {
   font-size: 18px;
   font-weight: 700;
-  color: #1E293B;
+  color: #3B281B;
   margin-bottom: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -482,7 +482,7 @@ async function handleDeleteAccount() {
   align-items: center;
   gap: 10px;
   padding: 11px 0;
-  border-top: 1px solid #EEF4FC;
+  border-top: 1px solid #EFE4D8;
 }
 
 .session-row {
@@ -491,7 +491,7 @@ async function handleDeleteAccount() {
   align-items: center;
   gap: 10px;
   padding: 11px 0;
-  border-bottom: 1px solid #EEF4FC;
+  border-bottom: 1px solid #EFE4D8;
 }
 
 .session-row:last-child {

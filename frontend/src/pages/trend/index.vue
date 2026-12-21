@@ -425,8 +425,8 @@ function moodLabel(m: string): string {
 }
 
 .metric-box {
-  background: #F4F9FF;
-  border: 1px solid #E5EFFB;
+  background: #FCF8F3;
+  border: 1px solid #EDE0D2;
   border-radius: 14px;
   padding: 10px 12px;
 }
@@ -438,13 +438,13 @@ function moodLabel(m: string): string {
 .metric-value {
   font-size: 16px;
   font-weight: 700;
-  color: #1E293B;
+  color: #3B281B;
   margin-top: 4px;
 }
 
 .goal-active {
-  background: #F4F9FF;
-  border: 1px solid #E5EFFB;
+  background: #FCF8F3;
+  border: 1px solid #EDE0D2;
   border-radius: 14px;
   padding: 12px;
 }
@@ -454,6 +454,6 @@ function moodLabel(m: string): string {
   justify-content: space-between;
   font-size: 13px;
   padding: 6px 0;
-  border-bottom: 1px solid #EEF4FC;
+  border-bottom: 1px solid #EFE4D8;
 }
 </style>

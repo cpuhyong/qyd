@@ -210,7 +210,7 @@
         <view v-for="item in recentEntries" :key="item.id" class="history-row"
           @click="pickDateFromCalendar(item.entry_date)">
           <view>
-            <text style="font-weight: 600; color: #1E293B">{{ item.entry_date }}</text>
+            <text style="font-weight: 600; color: #3B281B">{{ item.entry_date }}</text>
             <text class="qyd-muted" style="margin-left: 8px">
               {{ item.habits.length > 0 ? `习惯 ${item.habits.length} 项` : '简记' }}
             </text>
@@ -650,13 +650,13 @@ async function deleteEntry() {
 .date-heading {
   font-size: 20px;
   font-weight: 700;
-  color: #16243E;
+  color: #3B281B;
   letter-spacing: 0.2px;
 }
 
 .weekday-tag {
   font-size: 14px;
-  color: #556680;
+  color: #7D6857;
   font-weight: 500;
 }
 
@@ -669,7 +669,7 @@ async function deleteEntry() {
 .back-today-link {
   font-size: 14px;
   font-weight: 600;
-  color: #1E6BF1;
+  color: #8B5E3C;
 }
 
 .calendar-card {
@@ -694,8 +694,8 @@ async function deleteEntry() {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #EDF4FF;
-  color: #1E6BF1;
+  background: #F4E7D9;
+  color: #8B5E3C;
   font-size: 20px;
   font-weight: 600;
   display: flex;
@@ -705,8 +705,8 @@ async function deleteEntry() {
 }
 
 .cal-arrow-btn--disabled {
-  background: #F6F8FB;
-  color: #CBD5E1;
+  background: #F8F3ED;
+  color: #CFC0B2;
 }
 
 .cal-month-title {
@@ -715,23 +715,23 @@ async function deleteEntry() {
   gap: 4px;
   font-size: 17px;
   font-weight: 700;
-  color: #16243E;
+  color: #3B281B;
 }
 
 .cal-month-caret {
   font-size: 12px;
-  color: #1E6BF1;
+  color: #8B5E3C;
 }
 
 .cal-all-link {
   font-size: 13px;
   font-weight: 600;
-  color: #1E6BF1;
+  color: #8B5E3C;
 }
 
 .cal-divider {
   height: 1px;
-  background: #EEF4FC;
+  background: #EFE4D8;
   margin-bottom: 10px;
 }
 
@@ -744,7 +744,7 @@ async function deleteEntry() {
 .cal-weekday {
   text-align: center;
   font-size: 13px;
-  color: #64748B;
+  color: #7D6857;
 }
 
 .cal-grid {
@@ -761,7 +761,7 @@ async function deleteEntry() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #16243E;
+  color: #3B281B;
   position: relative;
 }
 
@@ -771,7 +771,7 @@ async function deleteEntry() {
 }
 
 .cal-cell--outside {
-  color: #94A3B8;
+  color: #B09D8C;
 
   .cal-cell-num {
     font-weight: 500;
@@ -779,7 +779,7 @@ async function deleteEntry() {
 }
 
 .cal-cell--future {
-  color: #BAC5D5;
+  color: #C9B9AA;
 
   .cal-cell-num {
     font-weight: 500;
@@ -787,21 +787,21 @@ async function deleteEntry() {
 }
 
 .cal-cell--today {
-  background: #EDF4FF;
-  color: #1E6BF1;
+  background: #F3E5D6;
+  color: #8B5E3C;
 }
 
 .cal-cell--selected {
-  background: linear-gradient(180deg, #2C7BF7 0%, #1B64EC 100%);
+  background: linear-gradient(180deg, #9C6D49 0%, #7A4F30 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 14px rgba(30, 107, 241, 0.25);
+  box-shadow: 0 6px 14px rgba(122, 79, 48, 0.28);
 }
 
 .cal-cell-dot {
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: #1E6BF1;
+  background: #8B5E3C;
   margin-top: 2px;
 }
 
@@ -823,14 +823,14 @@ async function deleteEntry() {
   justify-content: center;
   padding: 9px 2px;
   border-radius: 16px;
-  color: #334155;
+  color: #5C4534;
   transition: all 0.16s ease;
 }
 
 .week-day--active {
-  background: linear-gradient(180deg, #2C7BF7 0%, #1B64EC 100%);
+  background: linear-gradient(180deg, #9C6D49 0%, #7A4F30 100%);
   color: #FFFFFF;
-  box-shadow: 0 8px 18px rgba(30, 107, 241, 0.28);
+  box-shadow: 0 8px 18px rgba(122, 79, 48, 0.28);
 }
 
 .week-day--disabled {
@@ -877,15 +877,15 @@ async function deleteEntry() {
 .hero-tag-text {
   font-size: 14px;
   font-weight: 600;
-  color: #1E6BF1;
+  color: #8B5E3C;
 }
 
 .hero-privacy-pill {
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #EBF3FF;
-  color: #1E6BF1;
+  background: #F4E7D9;
+  color: #7A4F30;
 }
 
 .hero-weight-row {
@@ -899,7 +899,7 @@ async function deleteEntry() {
 .hero-weight-display {
   font-size: 34px;
   font-weight: 700;
-  color: #2A3B52;
+  color: #3B281B;
   letter-spacing: -0.5px;
 }
 
@@ -907,20 +907,20 @@ async function deleteEntry() {
   width: 150px;
   font-size: 32px;
   font-weight: 700;
-  color: #1E6BF1;
-  border-bottom: 2px solid #1E6BF1;
+  color: #8B5E3C;
+  border-bottom: 2px solid #8B5E3C;
   padding: 2px 0;
 }
 
 .hero-unit {
   font-size: 15px;
   font-weight: 600;
-  color: #475569;
+  color: #6B5544;
 }
 
 .hero-helper-text {
   font-size: 13px;
-  color: #64748B;
+  color: #7D6857;
   margin-bottom: 16px;
 }
 
@@ -936,8 +936,8 @@ async function deleteEntry() {
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  background: #EDF4FF;
-  color: #1E6BF1;
+  background: #F4E7D9;
+  color: #8B5E3C;
   font-size: 24px;
   font-weight: 600;
   display: flex;
@@ -960,18 +960,18 @@ async function deleteEntry() {
   width: 2px;
   height: 12px;
   border-radius: 2px;
-  background: #DCE5F2;
+  background: #E5D6C5;
 }
 
 .ruler-tick--major {
   height: 22px;
-  background: #B8C8DF;
+  background: #C9B199;
 }
 
 .ruler-tick--center {
   height: 28px;
   width: 3px;
-  background: #1E6BF1;
+  background: #8B5E3C;
 }
 
 .ruler-pointer {
@@ -982,7 +982,7 @@ async function deleteEntry() {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #3B82F6;
+  background: #A6754F;
 }
 
 .hero-cta {
@@ -997,7 +997,7 @@ async function deleteEntry() {
   justify-content: space-around;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #EEF4FC;
+  border-top: 1px solid #EFE4D8;
 }
 
 .hero-footer-item {
@@ -1005,19 +1005,19 @@ async function deleteEntry() {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #475569;
+  color: #5C4534;
   font-weight: 500;
 }
 
 .hero-footer-divider {
   width: 1px;
   height: 16px;
-  background: #E2ECF8;
+  background: #E8DACB;
 }
 
 .delete-link {
   font-size: 13px;
-  color: #C24D33;
+  color: #B44830;
 }
 
 .history-row {
@@ -1025,7 +1025,7 @@ async function deleteEntry() {
   justify-content: space-between;
   align-items: center;
   padding: 11px 0;
-  border-bottom: 1px solid #EEF4FC;
+  border-bottom: 1px solid #EFE4D8;
 }
 
 .history-row:last-child {
@@ -1035,6 +1035,6 @@ async function deleteEntry() {
 .history-weight {
   font-size: 14px;
   font-weight: 600;
-  color: #1E6BF1;
+  color: #8B5E3C;
 }
 </style>

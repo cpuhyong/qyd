@@ -85,14 +85,14 @@ function drawChart() {
   const yOf = (val: number) => padT + ((maxVal - val) / (maxVal - minVal)) * plotH
 
   ctx.clearRect(0, 0, widthPx, heightPx)
-  ctx.setFillStyle('#F8FBFF')
+  ctx.setFillStyle('#FCF9F5')
   ctx.fillRect(0, 0, widthPx, heightPx)
 
   // Horizontal grid lines & Y axis labels
-  ctx.setStrokeStyle('#E6EFFA')
+  ctx.setStrokeStyle('#EFE5D9')
   ctx.setLineWidth(1)
   ctx.setFontSize(10)
-  ctx.setFillStyle('#64748B')
+  ctx.setFillStyle('#7D6857')
   for (let i = 0; i <= 3; i += 1) {
     const ratio = i / 3
     const y = padT + ratio * plotH
@@ -108,7 +108,7 @@ function drawChart() {
   if (props.showGoalLine && props.goalWeightKg) {
     const gy = yOf(Number(props.goalWeightKg))
     ctx.save()
-    ctx.setStrokeStyle('#EF6C42')
+    ctx.setStrokeStyle('#B85A3F')
     ctx.setLineWidth(1.5)
     ctx.setLineDash([5, 4])
     ctx.beginPath()
@@ -119,7 +119,7 @@ function drawChart() {
   }
 
   // 7-day rolling mean line (breaks when rolling_7d_avg_kg is null)
-  ctx.setStrokeStyle('#22B59B')
+  ctx.setStrokeStyle('#C28A5B')
   ctx.setLineWidth(2)
   let inRollingSegment = false
   props.points.forEach((p, idx) => {
@@ -145,7 +145,7 @@ function drawChart() {
   }
 
   // Actual measurement segments — strictly break across missing days (never fabricate or zero-fill)
-  ctx.setStrokeStyle('#1E6BF1')
+  ctx.setStrokeStyle('#8B5E3C')
   ctx.setLineWidth(2.2)
   let inActualSegment = false
   props.points.forEach((p, idx) => {
@@ -171,7 +171,7 @@ function drawChart() {
   }
 
   // Actual measurement dots
-  ctx.setFillStyle('#1E6BF1')
+  ctx.setFillStyle('#8B5E3C')
   props.points.forEach((p, idx) => {
     if (p.weight_kg === null) return
     const x = xOf(idx)
@@ -182,7 +182,7 @@ function drawChart() {
   })
 
   // X axis first and last date labels
-  ctx.setFillStyle('#64748B')
+  ctx.setFillStyle('#7D6857')
   ctx.setFontSize(10)
   const firstDate = props.points[0].date.slice(5)
   const lastDate = props.points[props.points.length - 1].date.slice(5)
@@ -215,8 +215,8 @@ watch(
   padding: 24px 12px;
   text-align: center;
   font-size: 13px;
-  color: #64748B;
-  background: #F6FAFF;
+  color: #7D6857;
+  background: #FCF9F5;
   border-radius: 14px;
 }
 
@@ -232,14 +232,14 @@ watch(
   gap: 12px;
   margin-top: 10px;
   font-size: 12px;
-  color: #1E6BF1;
+  color: #8B5E3C;
 }
 
 .legend-item--avg {
-  color: #169C84;
+  color: #B47949;
 }
 
 .legend-item--goal {
-  color: #EF6C42;
+  color: #B85A3F;
 }
 </style>

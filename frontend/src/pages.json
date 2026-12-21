@@ -4,61 +4,61 @@
       "path": "pages/today/index",
       "style": {
         "navigationBarTitleText": "轻一点",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
     {
       "path": "pages/trend/index",
       "style": {
         "navigationBarTitleText": "趋势与目标",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
     {
       "path": "pages/journal/index",
       "style": {
         "navigationBarTitleText": "私人历程",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
     {
       "path": "pages/share/index",
       "style": {
         "navigationBarTitleText": "分享与邀请",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
     {
       "path": "pages/me/index",
       "style": {
         "navigationBarTitleText": "我的与隐私",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
     {
       "path": "pages/pair/index",
       "style": {
         "navigationBarTitleText": "连接小程序账户",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
     {
       "path": "pages/invite/index",
       "style": {
         "navigationBarTitleText": "认识轻一点",
-        "navigationBarBackgroundColor": "#DAEBFD"
+        "navigationBarBackgroundColor": "#E6D5C3"
       }
     }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "轻一点",
-    "navigationBarBackgroundColor": "#DAEBFD",
-    "backgroundColor": "#F4F8FD"
+    "navigationBarBackgroundColor": "#E6D5C3",
+    "backgroundColor": "#F6EFE7"
   },
   "tabBar": {
-    "color": "#8492A6",
-    "selectedColor": "#1E6BF1",
+    "color": "#9C8A7A",
+    "selectedColor": "#8B5E3C",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [

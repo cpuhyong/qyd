@@ -121,6 +121,6 @@ function goPairPage() {
 .dev-box {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed #D7E4F6;
+  border-top: 1px dashed #E4D4C3;
 }
 </style>

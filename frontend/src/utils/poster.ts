@@ -71,7 +71,7 @@ export function createDefaultSharePosterOptions(): SharePosterOptions {
   // Privacy redline: weight, goal, and date are hidden by default.
   return {
     text: '',
-    themeId: 'sky',
+    themeId: 'apricot',
     nickname: null,
     date: null,
     weightKg: null,

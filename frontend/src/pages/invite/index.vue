@@ -66,8 +66,8 @@ function enterApp() {
   flex-direction: column;
   gap: 8px;
   font-size: 14px;
-  color: #334155;
-  background: rgba(248, 251, 255, 0.9);
+  color: #563F2E;
+  background: rgba(252, 248, 243, 0.92);
   padding: 12px 14px;
   border-radius: 14px;
 }

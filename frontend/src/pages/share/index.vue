@@ -450,8 +450,8 @@ function openInvitePreview() {
 }
 
 .invite-box {
-  background: #F4F9FF;
-  border: 1px solid #E5EFFB;
+  background: #FCF8F3;
+  border: 1px solid #EDE0D2;
   border-radius: 14px;
   padding: 12px;
 }

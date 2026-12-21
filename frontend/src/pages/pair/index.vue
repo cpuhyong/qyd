@@ -165,8 +165,8 @@ function goInviteIntro() {
 <style scoped lang="scss">
 .code-panel {
   text-align: center;
-  background: #F4F9FF;
-  border: 1px solid #DFECFD;
+  background: #FCF8F3;
+  border: 1px solid #E8D7C4;
   border-radius: 16px;
   padding: 20px 14px;
 }
@@ -175,7 +175,7 @@ function goInviteIntro() {
   font-size: 34px;
   font-weight: 700;
   letter-spacing: 8px;
-  color: #1E6BF1;
+  color: #8B5E3C;
   margin: 12px 0;
 }
 </style>
