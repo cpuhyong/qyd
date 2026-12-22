@@ -24,7 +24,7 @@
     {
       "path": "pages/share/index",
       "style": {
-        "navigationBarTitleText": "分享与邀请",
+        "navigationBarTitleText": "记录",
         "navigationBarBackgroundColor": "#E6D5C3"
       }
     },
@@ -82,7 +82,7 @@
       },
       {
         "pagePath": "pages/share/index",
-        "text": "分享",
+        "text": "记录",
         "iconPath": "static/tabbar/share.png",
         "selectedIconPath": "static/tabbar/share-active.png"
       },

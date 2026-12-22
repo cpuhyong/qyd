@@ -1,156 +1,102 @@
 <template>
   <view class="qyd-page">
     <view class="qyd-card">
-      <view class="qyd-chip-group" style="margin-top: 0">
-        <view class="qyd-chip" :class="{ 'qyd-chip--active': activeTab === 'poster' }" @click="activeTab = 'poster'">
-          分享海报
-        </view>
-        <view class="qyd-chip" :class="{ 'qyd-chip--active': activeTab === 'invite' }" @click="activeTab = 'invite'">
-          邀请好友
+      <view class="qyd-row-inline" style="margin-bottom: 6px">
+        <image src="/static/icons/action-share.png" class="qyd-icon-md" />
+        <view class="qyd-title" style="margin-bottom: 0">制作当次分享图片</view>
+      </view>
+      <view class="qyd-banner qyd-banner--warn">
+        隐私提示：海报仅在您本机生成当次静态快照，不建立服务端公开分享正文库，也不会关联您的私人账户或同步后续修改。默认隐藏体重、目标与日期；已保存或转发的图片无法远程收回，请先确认预览再生成。
+      </view>
+
+      <view v-if="recentJournals.length > 0" style="margin-bottom: 10px">
+        <view class="qyd-muted" style="margin-bottom: 6px">从近期日记选一段（选填）：</view>
+        <view class="qyd-chip-group">
+          <view v-for="j in recentJournals" :key="j.id" class="qyd-chip" @click="pickJournalSnippet(j)">
+            {{ j.entry_date }} · {{ (j.title || j.content).slice(0, 10) }}
+          </view>
         </view>
       </view>
-    </view>
 
-    <!-- Tab 1: Share Poster -->
-    <view v-if="activeTab === 'poster'">
-      <view class="qyd-card">
-        <view class="qyd-row-inline" style="margin-bottom: 6px">
-          <image src="/static/icons/action-share.png" class="qyd-icon-md" />
-          <view class="qyd-title" style="margin-bottom: 0">制作当次分享图片</view>
-        </view>
-        <view class="qyd-banner qyd-banner--warn">
-          隐私提示：海报仅在您本机生成当次静态快照，不建立服务端公开分享正文库，也不会关联您的私人账户或同步后续修改。默认隐藏体重、目标与日期；已保存或转发的图片无法远程收回，请先确认预览再生成。
-        </view>
+      <textarea v-model="posterOptions.text" class="qyd-textarea" maxlength="240" placeholder="输入想分享的一段文字（仅本次快照使用）"
+        style="margin-bottom: 10px" />
 
-        <view v-if="recentJournals.length > 0" style="margin-bottom: 10px">
-          <view class="qyd-muted" style="margin-bottom: 6px">从近期日记选一段（选填）：</view>
-          <view class="qyd-chip-group">
-            <view v-for="j in recentJournals" :key="j.id" class="qyd-chip" @click="pickJournalSnippet(j)">
-              {{ j.entry_date }} · {{ (j.title || j.content).slice(0, 10) }}
-            </view>
+      <view class="qyd-muted" style="margin-bottom: 6px">选择主题风格：</view>
+      <view class="qyd-chip-group" style="margin-bottom: 12px">
+        <view v-for="theme in POSTER_THEMES" :key="theme.id" class="qyd-chip"
+          :class="{ 'qyd-chip--active': posterOptions.themeId === theme.id }"
+          @click="posterOptions.themeId = theme.id">
+          {{ theme.name }}
+        </view>
+      </view>
+
+      <view class="qyd-muted" style="margin-bottom: 6px">
+        以下信息默认全部隐藏，仅在您主动开启时显示：
+      </view>
+      <view class="qyd-chip-group" style="margin-bottom: 12px">
+        <view class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeNickname }"
+          @click="posterOptions.includeNickname = !posterOptions.includeNickname">
+          {{ posterOptions.includeNickname ? '☑ 显示昵称' : '☐ 隐藏昵称' }}
+        </view>
+        <view class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeDate }"
+          @click="posterOptions.includeDate = !posterOptions.includeDate">
+          {{ posterOptions.includeDate ? '☑ 显示日期' : '☐ 隐藏日期' }}
+        </view>
+        <view v-if="latestWeightKg" class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeWeight }"
+          @click="posterOptions.includeWeight = !posterOptions.includeWeight">
+          {{ posterOptions.includeWeight ? '☑ 显示体重' : '☐ 隐藏体重' }}
+        </view>
+        <view v-if="adultGoalKg" class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeGoal }"
+          @click="posterOptions.includeGoal = !posterOptions.includeGoal">
+          {{ posterOptions.includeGoal ? '☑ 显示目标' : '☐ 隐藏目标' }}
+        </view>
+      </view>
+
+      <!-- Live preview before generating -->
+      <view class="preview-shell" :style="{ backgroundColor: preview.theme.bg }">
+        <view class="preview-card" :style="{ backgroundColor: preview.theme.cardBg }">
+          <view class="preview-bar" :style="{ backgroundColor: preview.theme.accent }" />
+          <view class="preview-brand" :style="{ color: preview.theme.accent }">轻一点</view>
+          <view class="preview-body qyd-prewrap" :style="{ color: preview.theme.text }">
+            {{ preview.lines.join('\n') }}
+          </view>
+          <view class="preview-artwork-wrap">
+            <image :src="preview.theme.imagePath" mode="aspectFill" class="preview-artwork" />
+          </view>
+          <view v-if="preview.optionalMetricLine" class="preview-metric" :style="{ color: preview.theme.accent }">
+            {{ preview.optionalMetricLine }}
+          </view>
+          <view v-if="preview.metaLine" class="preview-meta" :style="{ color: preview.theme.muted }">
+            {{ preview.metaLine }}
+          </view>
+          <view class="preview-footer" :style="{ color: preview.theme.muted }">
+            {{ preview.footerNotice }}
           </view>
         </view>
+      </view>
 
-        <textarea v-model="posterOptions.text" class="qyd-textarea" maxlength="240" placeholder="输入想分享的一段文字（仅本次快照使用）"
-          style="margin-bottom: 10px" />
+      <button class="qyd-btn qyd-btn--full" style="margin-top: 12px" @click="generatePosterImage">
+        确认预览并生成分享图片
+      </button>
 
-        <view class="qyd-muted" style="margin-bottom: 6px">选择主题风格：</view>
-        <view class="qyd-chip-group" style="margin-bottom: 12px">
-          <view v-for="theme in POSTER_THEMES" :key="theme.id" class="qyd-chip"
-            :class="{ 'qyd-chip--active': posterOptions.themeId === theme.id }"
-            @click="posterOptions.themeId = theme.id">
-            {{ theme.name }}
-          </view>
+      <view v-if="generatedImageUrl" style="margin-top: 12px">
+        <view class="qyd-banner">
+          图片已在本机生成。基础分享方式为保存图片后自行发布；直接分享至朋友圈需在微信后台与真机核实资格后启用。
         </view>
-
-        <view class="qyd-muted" style="margin-bottom: 6px">
-          以下信息默认全部隐藏，仅在您主动开启时显示：
-        </view>
-        <view class="qyd-chip-group" style="margin-bottom: 12px">
-          <view class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeNickname }"
-            @click="posterOptions.includeNickname = !posterOptions.includeNickname">
-            {{ posterOptions.includeNickname ? '☑ 显示昵称' : '☐ 隐藏昵称' }}
-          </view>
-          <view class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeDate }"
-            @click="posterOptions.includeDate = !posterOptions.includeDate">
-            {{ posterOptions.includeDate ? '☑ 显示日期' : '☐ 隐藏日期' }}
-          </view>
-          <view v-if="latestWeightKg" class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeWeight }"
-            @click="posterOptions.includeWeight = !posterOptions.includeWeight">
-            {{ posterOptions.includeWeight ? '☑ 显示体重' : '☐ 隐藏体重' }}
-          </view>
-          <view v-if="adultGoalKg" class="qyd-chip" :class="{ 'qyd-chip--active': posterOptions.includeGoal }"
-            @click="posterOptions.includeGoal = !posterOptions.includeGoal">
-            {{ posterOptions.includeGoal ? '☑ 显示目标' : '☐ 隐藏目标' }}
-          </view>
-        </view>
-
-        <!-- Live preview before generating -->
-        <view class="preview-shell" :style="{ backgroundColor: preview.theme.bg }">
-          <view class="preview-card" :style="{ backgroundColor: preview.theme.cardBg }">
-            <view class="preview-bar" :style="{ backgroundColor: preview.theme.accent }" />
-            <view class="preview-brand" :style="{ color: preview.theme.accent }">轻一点</view>
-            <view class="preview-body qyd-prewrap" :style="{ color: preview.theme.text }">
-              {{ preview.lines.join('\n') }}
-            </view>
-            <view class="preview-artwork-wrap">
-              <image :src="preview.theme.imagePath" mode="aspectFill" class="preview-artwork" />
-            </view>
-            <view v-if="preview.optionalMetricLine" class="preview-metric" :style="{ color: preview.theme.accent }">
-              {{ preview.optionalMetricLine }}
-            </view>
-            <view v-if="preview.metaLine" class="preview-meta" :style="{ color: preview.theme.muted }">
-              {{ preview.metaLine }}
-            </view>
-            <view class="preview-footer" :style="{ color: preview.theme.muted }">
-              {{ preview.footerNotice }}
-            </view>
-          </view>
-        </view>
-
-        <button class="qyd-btn qyd-btn--full" style="margin-top: 12px" @click="generatePosterImage">
-          确认预览并生成分享图片
+        <image :src="generatedImageUrl" mode="widthFix" class="generated-img" />
+        <button class="qyd-btn qyd-btn--secondary qyd-btn--full" style="margin-top: 8px" @click="saveGeneratedPoster">
+          保存图片到本地
         </button>
-
-        <view v-if="generatedImageUrl" style="margin-top: 12px">
-          <view class="qyd-banner">
-            图片已在本机生成。基础分享方式为保存图片后自行发布；直接分享至朋友圈需在微信后台与真机核实资格后启用。
-          </view>
-          <image :src="generatedImageUrl" mode="widthFix" class="generated-img" />
-          <button class="qyd-btn qyd-btn--secondary qyd-btn--full" style="margin-top: 8px" @click="saveGeneratedPoster">
-            保存图片到本地
-          </button>
-        </view>
-
-        <view v-if="posterNotice" class="qyd-banner" style="margin-top: 10px">
-          {{ posterNotice }}
-        </view>
-
-        <!-- Offscreen canvas for Mini Program export -->
-        <!-- #ifdef MP-WEIXIN -->
-        <canvas canvas-id="qydSharePosterCanvas" id="qydSharePosterCanvas" class="offscreen-canvas" />
-        <!-- #endif -->
       </view>
-    </view>
 
-    <!-- Tab 2: Generic Invite Entry -->
-    <view v-else>
-      <view class="qyd-card">
-        <view class="qyd-title">邀请海报与小程序码入口</view>
-        <view class="qyd-subtitle">
-          邀请入口仅指向「轻一点」通用介绍页，可携带无敏感信息的来源标识。邀请关系绝不开放任何私人记录权限，也不设邀请排行、奖励或受邀者名单。
-        </view>
-
-        <view v-if="inviteInfo">
-          <view v-if="inviteInfo.available && inviteInfo.image_base64" style="text-align: center">
-            <image :src="`data:${inviteInfo.content_type || 'image/png'};base64,${inviteInfo.image_base64}`"
-              mode="aspectFit" class="wxacode-img" />
-            <view class="qyd-muted">扫码进入「轻一点」通用介绍页</view>
-          </view>
-
-          <view v-else class="qyd-banner">
-            当前服务端尚未配置微信 AppID/AppSecret，暂无法在线生成真实小程序码（状态：{{
-              inviteInfo.reason || '未配置'
-            }}）。完成微信平台配置后将自动启用；以下为通用介绍页入口地址：
-          </view>
-
-          <view class="invite-box">
-            <view class="qyd-muted">小程序路径：{{ inviteInfo.landing_path }}</view>
-            <view class="qyd-muted" style="margin-top: 4px; word-break: break-all">
-              H5 介绍页：{{ inviteInfo.h5_fallback_url }}
-            </view>
-          </view>
-
-          <view class="qyd-row" style="margin-top: 10px">
-            <button class="qyd-btn qyd-btn--secondary" @click="copyInviteLink">
-              复制介绍页链接
-            </button>
-            <button class="qyd-btn qyd-btn--ghost" @click="openInvitePreview">
-              预览介绍页
-            </button>
-          </view>
-        </view>
+      <view v-if="posterNotice" class="qyd-banner" style="margin-top: 10px">
+        {{ posterNotice }}
       </view>
+
+      <!-- Offscreen canvas for Mini Program export -->
+      <!-- #ifdef MP-WEIXIN -->
+      <canvas canvas-id="qydSharePosterCanvas" id="qydSharePosterCanvas" class="offscreen-canvas" />
+      <!-- #endif -->
     </view>
   </view>
 </template>
@@ -176,24 +122,12 @@ interface JournalSnippet {
   content: string
 }
 
-interface InviteCodeData {
-  available: boolean
-  reason: string | null
-  source: string
-  landing_path: string
-  h5_fallback_url: string
-  image_base64: string | null
-  content_type: string | null
-}
-
-const activeTab = ref<'poster' | 'invite'>('poster')
 const posterOptions = reactive(createDefaultSharePosterOptions())
 const recentJournals = ref<JournalSnippet[]>([])
 const latestWeightKg = ref<string | null>(null)
 const adultGoalKg = ref<string | null>(null)
 const generatedImageUrl = ref('')
 const posterNotice = ref('')
-const inviteInfo = ref<InviteCodeData | null>(null)
 const instance = getCurrentInstance()
 
 const preview = computed(() =>
@@ -211,7 +145,6 @@ onShow(() => {
 })
 
 async function loadShareContext() {
-  void loadInviteCode()
   const user = await refreshCurrentUser()
   if (!user) return
 
@@ -233,14 +166,6 @@ async function loadShareContext() {
       goals.goals_enabled && goals.active_goal ? goals.active_goal.target_weight_kg : null
   } catch {
     // Share page remains usable for custom text even if fetch fails
-  }
-}
-
-async function loadInviteCode() {
-  try {
-    inviteInfo.value = await apiRequest<InviteCodeData>('/invites/code?source=poster_v1')
-  } catch {
-    // Ignore transient failure
   }
 }
 
@@ -360,20 +285,6 @@ function saveGeneratedPoster() {
     },
   })
 }
-
-function copyInviteLink() {
-  if (!inviteInfo.value) return
-  uni.setClipboardData({
-    data: inviteInfo.value.h5_fallback_url,
-    success: () => {
-      posterNotice.value = '已复制通用介绍页链接'
-    },
-  })
-}
-
-function openInvitePreview() {
-  uni.navigateTo({ url: '/pages/invite/index?src=preview' })
-}
 </script>
 
 <style scoped lang="scss">
@@ -441,19 +352,6 @@ function openInvitePreview() {
   width: 100%;
   border-radius: 12px;
   border: 1px solid #E5E2DA;
-}
-
-.wxacode-img {
-  width: 180px;
-  height: 180px;
-  margin: 8px auto;
-}
-
-.invite-box {
-  background: #FCF8F3;
-  border: 1px solid #EDE0D2;
-  border-radius: 14px;
-  padding: 12px;
 }
 
 .offscreen-canvas {
