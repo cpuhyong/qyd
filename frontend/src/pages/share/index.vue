@@ -3,10 +3,10 @@
     <view class="qyd-card">
       <view class="qyd-row-inline" style="margin-bottom: 6px">
         <image src="/static/icons/action-share.png" class="qyd-icon-md" />
-        <view class="qyd-title" style="margin-bottom: 0">制作当次分享图片</view>
+        <view class="qyd-title" style="margin-bottom: 0">制作记录图片</view>
       </view>
       <view class="qyd-banner qyd-banner--warn">
-        隐私提示：海报仅在您本机生成当次静态快照，不建立服务端公开分享正文库，也不会关联您的私人账户或同步后续修改。默认隐藏体重、目标与日期；已保存或转发的图片无法远程收回，请先确认预览再生成。
+        隐私提示：海报仅在您本机生成当次静态快照，不建立服务端公开正文库，也不会关联您的私人账户或同步后续修改。默认隐藏体重、目标与日期；已保存的图片无法远程收回，请先确认预览再生成。
       </view>
 
       <view v-if="recentJournals.length > 0" style="margin-bottom: 10px">
@@ -18,14 +18,13 @@
         </view>
       </view>
 
-      <textarea v-model="posterOptions.text" class="qyd-textarea" maxlength="240" placeholder="输入想分享的一段文字（仅本次快照使用）"
+      <textarea v-model="posterOptions.text" class="qyd-textarea" maxlength="240" placeholder="输入想记录的一段文字（仅本次快照使用）"
         style="margin-bottom: 10px" />
 
       <view class="qyd-muted" style="margin-bottom: 6px">选择主题风格：</view>
       <view class="qyd-chip-group" style="margin-bottom: 12px">
         <view v-for="theme in POSTER_THEMES" :key="theme.id" class="qyd-chip"
-          :class="{ 'qyd-chip--active': posterOptions.themeId === theme.id }"
-          @click="posterOptions.themeId = theme.id">
+          :class="{ 'qyd-chip--active': posterOptions.themeId === theme.id }" @click="posterOptions.themeId = theme.id">
           {{ theme.name }}
         </view>
       </view>
@@ -76,12 +75,12 @@
       </view>
 
       <button class="qyd-btn qyd-btn--full" style="margin-top: 12px" @click="generatePosterImage">
-        确认预览并生成分享图片
+        确认预览并生成图片
       </button>
 
       <view v-if="generatedImageUrl" style="margin-top: 12px">
         <view class="qyd-banner">
-          图片已在本机生成。基础分享方式为保存图片后自行发布；直接分享至朋友圈需在微信后台与真机核实资格后启用。
+          图片已在本机生成。保存图片后自行发布。
         </view>
         <image :src="generatedImageUrl" mode="widthFix" class="generated-img" />
         <button class="qyd-btn qyd-btn--secondary qyd-btn--full" style="margin-top: 8px" @click="saveGeneratedPoster">
