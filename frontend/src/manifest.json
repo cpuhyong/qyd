@@ -17,7 +17,7 @@
     "template": "index.html"
   },
   "mp-weixin": {
-    "appid": "REPLACE_WITH_WECHAT_MP_APPID",
+    "appid": "wx6db29f6c292c288c",
     "setting": {
       "urlCheck": true,
       "es6": true,
