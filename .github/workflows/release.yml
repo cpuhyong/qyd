@@ -1,0 +1,258 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # ============================================================
+  # Stage 1: GitHub-hosted runner builds immutable backend image (@sha256)
+  #          + same-SHA H5 and MP-Weixin bundles. Zero production access.
+  # ============================================================
+  build-artifacts:
+    name: Build Immutable API Image & Same-SHA Frontend Bundles
+    runs-on: ubuntu-24.04
+    outputs:
+      release_id: ${{ steps.meta.outputs.release_id }}
+      release_version: ${{ steps.meta.outputs.release_version }}
+      git_sha: ${{ steps.meta.outputs.git_sha }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+      image_ref: ${{ steps.image_ref.outputs.ref }}
+      h5_tarball: ${{ steps.pack.outputs.h5_tarball }}
+      mp_tarball: ${{ steps.pack.outputs.mp_tarball }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute release metadata
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          RELEASE_ID="${TAG}-${SHORT_SHA}"
+          {
+            echo "release_id=${RELEASE_ID}"
+            echo "release_version=${VERSION}"
+            echo "git_sha=${GITHUB_SHA}"
+            echo "short_sha=${SHORT_SHA}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python & verify backend before building image
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Run backend tests & lint
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          ruff check app tests alembic scripts
+          pytest -q
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Normalize lowercase GHCR image name
+        id: image_name
+        run: |
+          OWNER_LOWER="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          echo "name=ghcr.io/${OWNER_LOWER}/qyd-api" >> "$GITHUB_OUTPUT"
+
+      - name: Build & push immutable backend Docker image (linux/amd64)
+        id: docker_build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.image_name.outputs.name }}:${{ steps.meta.outputs.release_id }}
+            ${{ steps.image_name.outputs.name }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Export immutable @sha256 image reference
+        id: image_ref
+        run: |
+          REF="${{ steps.image_name.outputs.name }}@${{ steps.docker_build.outputs.digest }}"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "Built immutable image: ${REF}"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Verify & build same-SHA H5 and MP-Weixin bundles
+        working-directory: frontend
+        env:
+          VITE_MP_API_ORIGIN: ${{ vars.MP_API_ORIGIN || 'https://dakar.cpuhy.abrdns.com' }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm lint
+          pnpm typecheck
+          pnpm build:h5
+          pnpm build:mp-weixin
+
+      - name: Package artifacts with manifest and SHA-256 checksums
+        id: pack
+        run: |
+          mkdir -p release-dist
+          RELEASE_ID="${{ steps.meta.outputs.release_id }}"
+          H5_TAR="h5-${RELEASE_ID}.tar.gz"
+          MP_TAR="mp-weixin-${RELEASE_ID}.tar.gz"
+
+          cat > release-dist/release-manifest.json <<EOF
+          {
+            "release_id": "${RELEASE_ID}",
+            "version": "${{ steps.meta.outputs.release_version }}",
+            "commit_sha": "${GITHUB_SHA}",
+            "image_ref": "${{ steps.image_ref.outputs.ref }}",
+            "h5_tarball": "${H5_TAR}",
+            "mp_tarball": "${MP_TAR}",
+            "built_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+          tar -czf "release-dist/${H5_TAR}" -C frontend/dist/build/h5 .
+          tar -czf "release-dist/${MP_TAR}" -C frontend/dist/build/mp-weixin .
+          (cd release-dist && sha256sum "${H5_TAR}" "${MP_TAR}" release-manifest.json > SHA256SUMS.txt)
+          {
+            echo "h5_tarball=${H5_TAR}"
+            echo "mp_tarball=${MP_TAR}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload immutable release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.meta.outputs.release_id }}
+          path: release-dist/
+          retention-days: 30
+          if-no-files-found: error
+
+  # ============================================================
+  # Stage 2: Self-hosted production runner on kcsmitserver
+  #          Requires manual approval in GitHub Environment "production".
+  #          Zero inbound SSH ports, zero static PATs, local key stays on host.
+  # ============================================================
+  deploy-production:
+    name: Deploy API & H5 + Upload MP Candidate (kcsmitserver)
+    needs: build-artifacts
+    runs-on: [self-hosted, linux, x64, kcsmitserver-prod]
+    environment:
+      name: production
+      url: https://dakar.cpuhy.abrdns.com
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download & verify release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.build-artifacts.outputs.release_id }}
+          path: ./release-dist
+
+      - name: Verify SHA-256 checksums
+        run: (cd release-dist && sha256sum -c SHA256SUMS.txt)
+
+      - name: Pull immutable @sha256 image & run fixed host deploy script
+        env:
+          RELEASE_ID: ${{ needs.build-artifacts.outputs.release_id }}
+          IMAGE_REF: ${{ needs.build-artifacts.outputs.image_ref }}
+          H5_TARBALL: ${{ needs.build-artifacts.outputs.h5_tarball }}
+          SMOKE_URL: ${{ vars.PUBLIC_ORIGIN || 'https://dakar.cpuhy.abrdns.com' }}
+          BACKUP_DEST_DIR: ${{ vars.BACKUP_DEST_DIR || '' }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          STAGE_DIR="$(mktemp -d /tmp/qyd-deploy-XXXXXX)"
+          trap 'rm -rf "${STAGE_DIR}"' EXIT
+          mkdir -p "${STAGE_DIR}/h5"
+          tar -xzf "release-dist/${H5_TARBALL}" -C "${STAGE_DIR}/h5"
+
+          # Use short-lived GITHUB_TOKEN to pull immutable @sha256 image from GHCR
+          printf '%s' "${GHCR_TOKEN}" | sudo docker login ghcr.io -u "${GHCR_USER}" --password-stdin
+          sudo docker pull "${IMAGE_REF}"
+
+          # Enable mandatory pre-migration backup automatically once BACKUP_DEST_DIR is configured
+          SKIP_BACKUP_FLAG="1"
+          if [[ -n "${BACKUP_DEST_DIR}" && -f /data/secrets/daka-backup.key ]]; then
+            SKIP_BACKUP_FLAG="0"
+          fi
+
+          # Sync latest compose & scripts from the tagged release to /data/compose/daka
+          cp deploy/docker-compose.yml /data/compose/daka/docker-compose.yml
+          cp deploy/scripts/*.sh /data/compose/daka/scripts/
+          chmod +x /data/compose/daka/scripts/*.sh
+
+          sudo env \
+            RELEASE_ID="${RELEASE_ID}" \
+            IMAGE_REF="${IMAGE_REF}" \
+            CADDY_NETWORK="proxy" \
+            H5_ARTIFACT_DIR="${STAGE_DIR}/h5" \
+            H5_PUBLISH_DIR="/data/appdata/daka/h5" \
+            COMPOSE_DIR="/data/compose/daka" \
+            DB_PATH="/data/databases/daka/qyd.db" \
+            BACKUP_DEST_DIR="${BACKUP_DEST_DIR}" \
+            BACKUP_PASSPHRASE_FILE="/data/secrets/daka-backup.key" \
+            SKIP_BACKUP="${SKIP_BACKUP_FLAG}" \
+            SMOKE_URL="${SMOKE_URL}" \
+            bash /data/compose/daka/scripts/deploy.sh
+
+          sudo chmod -R a+rX /data/appdata/daka/h5
+
+      - name: Upload same-SHA Mini Program candidate via miniprogram-ci
+        if: ${{ vars.ENABLE_MP_AUTO_UPLOAD != 'false' }}
+        env:
+          RELEASE_ID: ${{ needs.build-artifacts.outputs.release_id }}
+          RELEASE_VERSION: ${{ needs.build-artifacts.outputs.release_version }}
+          GIT_SHA: ${{ needs.build-artifacts.outputs.git_sha }}
+          MP_TARBALL: ${{ needs.build-artifacts.outputs.mp_tarball }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          if ! sudo test -f /data/secrets/wechat-upload.key; then
+            echo "WARNING: /data/secrets/wechat-upload.key not found; skipping MP upload."
+            exit 0
+          fi
+
+          MP_STAGE="$(mktemp -d /tmp/qyd-mp-XXXXXX)"
+          trap 'rm -rf "${MP_STAGE}"' EXIT
+          tar -xzf "release-dist/${MP_TARBALL}" -C "${MP_STAGE}"
+
+          (cd frontend && pnpm install --frozen-lockfile)
+          (
+            cd frontend
+            sudo env \
+              RELEASE_VERSION="${RELEASE_VERSION}" \
+              GIT_SHA="${GIT_SHA}" \
+              MP_PROJECT_PATH="${MP_STAGE}" \
+              WECHAT_UPLOAD_PRIVATE_KEY_PATH="/data/secrets/wechat-upload.key" \
+              /home/ubuntu/.local/bin/node scripts/upload-mp-weixin.mjs
+          )

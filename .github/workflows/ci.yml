@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Test & Lint
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Verify Alembic migration up/down/up
+        run: |
+          TMPDB="$(mktemp /tmp/qyd_ci_mig_XXXXXX.db)"
+          DATABASE_URL="sqlite:///$TMPDB" alembic upgrade head
+          DATABASE_URL="sqlite:///$TMPDB" alembic downgrade base
+          DATABASE_URL="sqlite:///$TMPDB" alembic upgrade head
+          rm -f "$TMPDB" "$TMPDB-wal" "$TMPDB-shm"
+
+      - name: Lint & format check
+        run: |
+          ruff check app tests alembic scripts
+          ruff format --check app tests alembic scripts
+
+      - name: Run pytest
+        run: pytest -v
+
+  frontend:
+    name: Frontend Test, Lint & Dual Build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test, lint & typecheck
+        run: |
+          pnpm test
+          pnpm lint
+          pnpm typecheck
+
+      - name: Verify H5 & MP-Weixin builds
+        env:
+          VITE_MP_API_ORIGIN: https://dakar.cpuhy.abrdns.com
+        run: |
+          pnpm build:h5
+          pnpm build:mp-weixin

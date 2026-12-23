@@ -2,6 +2,7 @@
   "name": "qingyidian-frontend",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@9.15.4",
   "description": "「轻一点」uni-app (Vue 3) 微信小程序与手机 H5 前端",
   "scripts": {
     "dev:h5": "uni",

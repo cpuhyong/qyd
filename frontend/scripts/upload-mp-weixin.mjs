@@ -39,7 +39,10 @@ const robot = Number(process.env.WECHAT_CI_ROBOT || '1')
 const desc = (
   process.env.RELEASE_DESC || `Qingyidian ${version} (${commitSha.slice(0, 12)})`
 ).trim()
-const projectPath = path.resolve(process.cwd(), 'dist/build/mp-weixin')
+const projectPath = path.resolve(
+  process.cwd(),
+  (process.env.MP_PROJECT_PATH || 'dist/build/mp-weixin').trim(),
+)
 
 if (!appId || appId.startsWith('REPLACE_WITH') || !/^wx[a-zA-Z0-9]{10,}$/.test(appId)) {
   console.error('Missing valid WECHAT_APP_ID (expected wx...). Aborting upload.')
